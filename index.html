@@ -3588,7 +3588,7 @@
 
   function detectType(itemText) {
     const s = String(itemText || '').toLowerCase();
-    if (/token|pln|listrik|meter/.test(s)) return 'token';
+    if (/token|pln|listrik|meter|kwh/.test(s)) return 'token';
     if (/pulsa|operator|telkomsel|indosat|xl|axis|tri|smartfren|by\.u/.test(s)) return 'pulsa';
     return 'voucher';
   }
@@ -3604,7 +3604,7 @@
       return m ? m[1].trim() : '';
     };
 
-    const hasOrderCue = /faqi creative|id pesanan|pesanan:|paket:|produk:|total:|voucher|pulsa|token|pln|listrik|hutang|qris/i.test(text);
+    const hasOrderCue = /faqi creative|id pesanan|pesanan:|paket:|produk:|nominal:|total:|harga:|voucher|pulsa|token|pln|listrik|hutang|qris/i.test(text);
     if (!hasOrderCue) return null;
 
     const id =
@@ -3621,10 +3621,9 @@
       '-';
 
     let item_name =
-      pick(/(?:Pesanan|Paket|Produk|Item):\s*([^\n]+)/i) ||
+      pick(/(?:Pesanan|Paket|Produk|Item|Nominal):\s*([^\n]+)/i) ||
       'Pesanan';
 
-    // Tangkap nomor HP tujuan pulsa atau ID PLN / No. Meter jika ada
     const targetPln = pick(/(?:ID\s*PLN|No\.?\s*Meter|Meter|IDPEL):\s*([^\n]+)/i);
     const targetHp = pick(/(?:No\.?\s*HP|Nomor\s*Tujuan|Tujuan):\s*([^\n]+)/i);
     if (targetPln && !item_name.includes(targetPln)) {
@@ -3633,7 +3632,7 @@
       item_name += ` (No: ${targetHp})`;
     }
 
-    const totalRaw = pick(/(?:Total|Harga|Bayar):\s*Rp\.?\s*([0-9.,]+)/i);
+    const totalRaw = pick(/(?:Total|Harga|Bayar|Nominal):\s*Rp\.?\s*([0-9.,]+)/i);
     const total_price = parseInt((totalRaw || '0').replace(/[^\d]/g, ''), 10) || 0;
 
     const qtyMatch = item_name.match(/x\s*(\d+)/i);
@@ -3692,7 +3691,6 @@
     if (SENT_IDS.has(dedupKey)) return;
     SENT_IDS.add(dedupKey);
 
-    // Simpan ke localStorage agar langsung tampil di device sendiri
     const local = JSON.parse(localStorage.getItem('fc_orders') || '[]');
     if (!local.some((x) => x.id === order.id)) {
       local.unshift(toLocalOrder(order));
@@ -3795,9 +3793,7 @@
     }, 500);
   }, true);
 })();
-</script>
-
-
+        </script>
 </body>
 </html>
 
