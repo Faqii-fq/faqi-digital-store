@@ -1,0 +1,3563 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faqi Creative - CMP Hotspot, Pulsa & Token Listrik</title>
+  <style>
+    :root {
+      --bg: #070312;
+      --bg-2: #120829;
+      --card: rgba(20, 12, 42, 0.9);
+      --card-inner: rgba(11, 6, 26, 0.88);
+      --border: rgba(192, 132, 252, 0.24);
+      --border-strong: rgba(232, 121, 249, 0.55);
+      --text: #f8fafc;
+      --muted: #b8a7e8;
+      --purple: #9333ea;
+      --violet: #7c3aed;
+      --pink: #ec4899;
+      --cyan: #38bdf8;
+      --green: #16a34a;
+      --green-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 14% 6%, rgba(147, 51, 234, 0.34), transparent 44%),
+        radial-gradient(circle at 86% 14%, rgba(236, 72, 153, 0.22), transparent 40%),
+        radial-gradient(circle at 50% 96%, rgba(56, 189, 248, 0.14), transparent 46%),
+        linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 104px;
+      overflow-x: hidden;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 10s ease-in-out infinite alternate;
+    }
+    .bg-orb.one { width: 220px; height: 220px; background: #9333ea; top: -60px; left: -60px; }
+    .bg-orb.two { width: 200px; height: 200px; background: #ec4899; bottom: 80px; right: -70px; animation-delay: -4s; }
+    @keyframes orbFloat {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(22px, 18px) scale(1.12); }
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; }
+
+    .typing-cursor {
+      display: inline-block;
+      margin-left: 2px;
+      color: #f472b6;
+      font-weight: 900;
+      animation: blinkCursor 0.78s steps(1, end) infinite;
+    }
+    .typing-cursor.sm { font-size: 0.9em; }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Splash & Admin Welcome */
+    .splash, .admin-welcome {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(147, 51, 234, 0.45), transparent 52%),
+        linear-gradient(180deg, #14092f 0%, #070312 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease, transform 0.5s ease;
+    }
+    .splash.hide, .admin-welcome.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
+    .admin-welcome {
+      z-index: 130;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 55%, rgba(168, 85, 247, 0.45), transparent 58%),
+        rgba(6, 2, 16, 0.94);
+      backdrop-filter: blur(14px);
+    }
+    .splash-ring-wrap {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .splash-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 34px;
+      padding: 2.5px;
+      background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, transparent 70%, #38bdf8);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: spinRing 1.9s linear infinite;
+    }
+    .splash-ring.fast { animation-duration: 1.1s; border-radius: 50%; }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .splash-badge {
+      width: 92px;
+      height: 92px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 42px rgba(168, 85, 247, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: splashPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards, pulseGlow 1.15s ease-in-out infinite alternate;
+    }
+    .splash-badge.round { border-radius: 50%; background: linear-gradient(135deg, #0284c7, #9333ea, #ec4899); }
+    .splash-badge .big { font-size: 28px; font-weight: 900; letter-spacing: 1px; line-height: 1; }
+    .splash-badge .small { font-size: 10px; letter-spacing: 1.5px; margin-top: 3px; opacity: 0.94; }
+    .splash-title {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #f3e8ff, #f9a8d4, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+      text-align: center;
+      padding: 0 16px;
+    }
+    .splash-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; text-align: center; padding: 0 18px; }
+    .splash-bar {
+      width: 190px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .splash-bar > span {
+      display: block;
+      height: 100%;
+      width: 20%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+      animation: loadSlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .admin-welcome .splash-bar > span {
+      animation: loadSlide 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.65); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulseGlow {
+      from { transform: scale(0.96); box-shadow: 0 0 24px rgba(147, 51, 234, 0.52); }
+      to { transform: scale(1.04); box-shadow: 0 0 46px rgba(236, 72, 153, 0.78); }
+    }
+    @keyframes loadSlide { from { width: 10%; } to { width: 100%; } }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.app-ready .reveal { opacity: 1; transform: translateY(0) scale(1); }
+    .delay-1 { transition-delay: 0.05s; }
+    .delay-2 { transition-delay: 0.12s; }
+    .delay-3 { transition-delay: 0.19s; }
+    .delay-4 { transition-delay: 0.26s; }
+    .delay-5 { transition-delay: 0.33s; }
+    .delay-6 { transition-delay: 0.40s; }
+    .delay-7 { transition-delay: 0.47s; }
+
+    .admin-anim {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #adminModal.admin-ready .admin-anim { opacity: 1; transform: translateY(0); }
+    .a-d1 { transition-delay: 0.04s; }
+    .a-d2 { transition-delay: 0.1s; }
+    .a-d3 { transition-delay: 0.16s; }
+    .a-d4 { transition-delay: 0.22s; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 3, 18, 0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(192, 132, 252, 0.2);
+    }
+    .topbar-inner {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .avatar-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.62);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 26%;
+      transform: scale(1.22);
+      display: block;
+      background: #24144a;
+    }
+    .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #7e22ce, #db2777);
+      font-weight: 900;
+      font-size: 14px;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #f3e8ff, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      min-height: 21px;
+      display: flex;
+      align-items: center;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); min-height: 16px; display: flex; align-items: center; }
+    .btn-admin {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.28), rgba(236, 72, 153, 0.18));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #f3e8ff;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-admin:hover { box-shadow: 0 0 18px rgba(168, 85, 247, 0.4); border-color: #e879f9; }
+    .btn-admin:active { transform: scale(0.95); }
+
+    /* Hero */
+    .hero { text-align: center; padding: 20px 10px 14px; }
+    .cmp-badge {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 10px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 34px rgba(147, 51, 234, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      animation: floatBadge 3.8s ease-in-out infinite;
+    }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .cmp-badge .big { font-size: 24px; font-weight: 900; letter-spacing: 1px; line-height: 1; }
+    .cmp-badge .small { font-size: 9px; letter-spacing: 1.5px; margin-top: 3px; opacity: 0.94; }
+    .hero h1 { font-size: 22px; font-weight: 900; letter-spacing: 0.2px; margin-bottom: 4px; }
+    .hero-typed-wrap {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: rgba(147, 51, 234, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.26);
+      margin-top: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .hero-typed { font-size: 13px; font-weight: 600; color: #f3e8ff; text-align: center; }
+
+    .hero-tags { margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #f3e8ff;
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.28), rgba(236, 72, 153, 0.16));
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      box-shadow: 0 4px 14px rgba(147, 51, 234, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      animation: tagGlowPulse 3.6s ease-in-out infinite alternate;
+    }
+    .hero-tag:nth-child(2) { animation-delay: 0.4s; }
+    .hero-tag:nth-child(3) { animation-delay: 0.8s; }
+    .hero-tag:nth-child(4) { animation-delay: 1.2s; }
+    @keyframes tagGlowPulse {
+      from { border-color: rgba(192, 132, 252, 0.36); box-shadow: 0 4px 12px rgba(147, 51, 234, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+      to { border-color: rgba(244, 114, 182, 0.65); box-shadow: 0 6px 18px rgba(236, 72, 153, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+    }
+
+    /* Category Switcher (3 tabs) */
+    .cat-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(11, 6, 26, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 6px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .cat-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cat-btn.active {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(147, 51, 234, 0.45);
+      transform: translateY(-1px);
+    }
+    .cat-btn.active.token-tab {
+      background: linear-gradient(135deg, #d97706, #f59e0b, #ec4899);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Glass Cards */
+    .card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(28, 17, 56, 0.92), rgba(14, 8, 32, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      border-color: rgba(192, 132, 252, 0.4);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52), 0 0 22px rgba(147, 51, 234, 0.14);
+    }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+    .step-wrap { display: flex; align-items: flex-start; gap: 10px; }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+      box-shadow: 0 4px 14px rgba(147, 51, 234, 0.42);
+    }
+    .step-title { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .step-sub { font-size: 11px; color: var(--muted); margin-top: 2px; opacity: 0.9; }
+    .pill-req {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #e9d5ff; margin-bottom: 6px; }
+    .req { color: #f472b6; }
+    .input, .textarea {
+      width: 100%;
+      background: rgba(8, 4, 20, 0.92);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      border-radius: 13px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .input:focus, .textarea:focus {
+      border-color: #e879f9;
+      background: rgba(12, 6, 30, 0.96);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
+    }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 6px; opacity: 0.88; line-height: 1.45; }
+    .mini-link-btn {
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: rgba(147, 51, 234, 0.22);
+      color: #f3e8ff;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Package cards */
+    .pkg-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-inner);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pkg-item:last-child { margin-bottom: 0; }
+    .pkg-item.active {
+      border-color: #e879f9;
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.22), rgba(236, 72, 153, 0.12));
+      box-shadow: 0 0 24px rgba(147, 51, 234, 0.26);
+    }
+    .pkg-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .pkg-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+    .pkg-icon-box.ticket { background: linear-gradient(135deg, #4338ca, #7c3aed); color: #e0e7ff; }
+    .pkg-icon-box.crown { background: linear-gradient(135deg, #be185d, #9333ea); color: #fce7f3; }
+    .pkg-info h3 { font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .pkg-price { font-size: 13px; font-weight: 800; color: #38bdf8; margin-top: 2px; }
+    .pkg-item.v5k .pkg-price { color: #f472b6; }
+    .pkg-stock { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pkg-stock strong { color: #6ee7b7; }
+    .qty-box { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: rgba(147, 51, 234, 0.25);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+    .qty-btn.plus {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.4);
+    }
+    .qty-btn:active { transform: scale(0.88); }
+    .qty-val { min-width: 22px; text-align: center; font-size: 15px; font-weight: 900; }
+
+    /* Pulsa & Token Grid */
+    .op-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .op-pill {
+      border: 1px solid var(--border);
+      background: #0c061c;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .op-pill.active {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.4), rgba(236, 72, 153, 0.28));
+      border-color: #e879f9;
+      color: #fff;
+    }
+    .pulsa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .pulsa-card {
+      position: relative;
+      background: var(--card-inner);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      border-radius: 15px;
+      padding: 11px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .pulsa-card:active { transform: scale(0.97); }
+    .pulsa-card.active {
+      border-color: #e879f9;
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.26), rgba(236, 72, 153, 0.14));
+      box-shadow: 0 0 22px rgba(147, 51, 234, 0.3);
+    }
+    .pulsa-card.token-card.active {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(147, 51, 234, 0.16));
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.28);
+    }
+    .pulsa-card.out-of-stock {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+    .pulsa-head-row { display: flex; align-items: center; gap: 9px; }
+    .op-logo-box, .pln-logo-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .pln-logo-box {
+      background: linear-gradient(135deg, #0284c7, #f59e0b);
+      font-size: 15px;
+    }
+    .pulsa-meta { min-width: 0; }
+    .pulsa-card .p-op-name { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pulsa-card .p-days { font-size: 10px; color: #a78bfa; opacity: 0.9; }
+    .pulsa-card .p-nom { font-size: 15px; font-weight: 900; line-height: 1.15; }
+    .pulsa-card .p-price { font-size: 13px; font-weight: 800; color: #f472b6; }
+    .pulsa-card.token-card .p-price { color: #fde047; }
+    .p-stock { font-size: 10px; font-weight: 700; color: #6ee7b7; margin-top: 2px; }
+    .p-stock.empty { color: #f87171; }
+
+    /* House Photo Card */
+    .loc-photo-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      background: #0c061c;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .loc-photo-wrap img { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+    .loc-fallback { padding: 22px 12px; text-align: center; font-size: 12px; color: var(--muted); }
+
+    /* Buttons */
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 9px 12px; font-size: 12px; border-radius: 11px; }
+    .btn-primary {
+      background: linear-gradient(120deg, #9333ea, #ec4899, #7c3aed);
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease infinite;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-wa {
+      background: linear-gradient(135deg, #15803d, #22c55e);
+      border: 1px solid rgba(134, 239, 172, 0.35);
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      color: #fff;
+    }
+    .btn-soft { background: rgba(147, 51, 234, 0.22); border: 1px solid rgba(192, 132, 252, 0.45); color: #f3e8ff; }
+    .btn-cyan { background: rgba(14, 165, 233, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .btn-danger-soft { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: skewX(-22deg);
+      animation: shimmerSweep 3.2s ease-in-out infinite;
+    }
+    @keyframes shimmerSweep {
+      0%, 55% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    /* Footer */
+    .site-footer {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 14% 0%, rgba(147, 51, 234, 0.36), transparent 56%),
+        radial-gradient(circle at 90% 100%, rgba(236, 72, 153, 0.26), transparent 56%),
+        linear-gradient(165deg, rgba(28, 16, 58, 0.96), rgba(10, 5, 24, 0.99));
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      border-radius: 24px;
+      padding: 20px 16px 16px;
+      margin-top: 14px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+    .site-footer::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink), var(--cyan));
+      background-size: 240% 100%;
+      animation: gradientShift 5s linear infinite;
+    }
+    .footer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .footer-brand {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #f3e8ff, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .footer-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #86efac;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.42);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .footer-live .dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .footer-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .footer-stat {
+      background: rgba(9, 4, 22, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .footer-stat .ico { font-size: 16px; display: block; margin-bottom: 3px; }
+    .footer-stat .txt { font-size: 10px; font-weight: 700; color: #f3e8ff; line-height: 1.25; }
+    .footer-actions { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .footer-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #15803d, #22c55e);
+      color: #fff;
+      padding: 11px 12px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+    }
+    .footer-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: rgba(147, 51, 234, 0.24);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #f3e8ff;
+      padding: 11px 10px;
+      border-radius: 13px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .footer-copy {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(196, 181, 253, 0.72);
+      border-top: 1px solid rgba(168, 85, 247, 0.22);
+      padding-top: 11px;
+    }
+
+    /* Sticky Bottom Total Bar */
+    .sticky-total-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0; z-index: 28;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(120deg, rgba(88, 28, 135, 0.94), rgba(157, 23, 77, 0.9), rgba(12, 74, 110, 0.92), rgba(88, 28, 135, 0.94));
+      background-size: 300% 300%;
+      animation: gradientShift 6.5s ease infinite;
+      backdrop-filter: blur(16px);
+      border-top: 2px solid rgba(244, 114, 182, 0.65);
+      box-shadow: 0 -10px 32px rgba(168, 85, 247, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .sticky-total-inner {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-right: 6px;
+    }
+    .sticky-total-lbl {
+      font-size: 13px;
+      color: #f3e8ff;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+    .sticky-total-val {
+      font-size: 22px;
+      font-weight: 900;
+      white-space: nowrap;
+      background: linear-gradient(90deg, #ffffff, #f9a8d4, #7dd3fc, #ffffff);
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 4.2s linear infinite;
+      filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.45));
+    }
+
+    /* Floating WA Button */
+    .fab-wa {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      z-index: 29;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid rgba(134, 239, 172, 0.5);
+      background: linear-gradient(135deg, #15803d, #22c55e);
+      color: #fff;
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.48);
+      transition: transform 0.16s ease;
+    }
+    .fab-wa:active { transform: scale(0.92); }
+
+    /* Total row inside modal */
+    .total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(120deg, rgba(107, 33, 168, 0.55), rgba(190, 24, 93, 0.45), rgba(14, 116, 144, 0.48), rgba(107, 33, 168, 0.55));
+      background-size: 300% 300%;
+      animation: gradientShift 6s ease infinite;
+      border: 1px solid rgba(244, 114, 182, 0.58);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(147, 51, 234, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .total-label { font-size: 13px; color: #f3e8ff; font-weight: 700; }
+    .total-amount {
+      font-size: 21px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffffff, #f9a8d4, #7dd3fc, #ffffff);
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 4s linear infinite;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 2, 12, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 472px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1e123c 0%, #120928 100%);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+      animation: modalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .modal-title { font-size: 17px; font-weight: 800; }
+    .modal-sub { font-size: 12px; color: var(--muted); }
+    .btn-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(147, 51, 234, 0.24);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+    .btn-close:active { transform: scale(0.92); }
+
+    /* Futuristic Login Modal */
+    .login-modal-card {
+      position: relative;
+      overflow: hidden;
+      max-width: 396px;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(168, 85, 247, 0.36), transparent 52%),
+        radial-gradient(circle at 92% 100%, rgba(236, 72, 153, 0.3), transparent 54%),
+        linear-gradient(170deg, rgba(30, 18, 62, 0.96), rgba(13, 7, 30, 0.98));
+      border: 1px solid rgba(216, 180, 254, 0.55);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 38px rgba(168, 85, 247, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .login-modal-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899, #38bdf8);
+      background-size: 250% 100%;
+      animation: gradientShift 4.5s linear infinite;
+    }
+    .login-brand-row { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .login-shield {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 22px rgba(236, 72, 153, 0.45);
+      animation: pulseGlow 1.8s ease-in-out infinite alternate;
+    }
+    .login-typed-box { min-height: 22px; font-size: 12px; font-weight: 600; color: #e9d5ff; display: flex; align-items: center; margin-top: 2px; }
+    .sec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    /* Admin Dashboard */
+    .admin-modal-card {
+      position: relative;
+      overflow-x: hidden;
+      max-width: 540px;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(168, 85, 247, 0.34), transparent 46%),
+        radial-gradient(circle at 96% 12%, rgba(56, 189, 248, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(236, 72, 153, 0.22), transparent 48%),
+        linear-gradient(175deg, #1a0f38 0%, #0d0720 100%);
+      border: 1px solid rgba(216, 180, 254, 0.48);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 44px rgba(147, 51, 234, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .admin-modal-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899, #22c55e, #38bdf8);
+      background-size: 300% 100%;
+      animation: gradientShift 5s linear infinite;
+    }
+    .admin-hero-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(10, 5, 26, 0.72);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .admin-id-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .admin-avatar-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7, #ec4899);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.58);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .admin-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 26%;
+      transform: scale(1.22);
+      display: block;
+      background: #24144a;
+    }
+    .admin-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #86efac;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.42);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+    .admin-status-pill .live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .admin-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .session-timer-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #bae6fd;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      padding: 6px 9px;
+      border-radius: 10px;
+    }
+    .btn-icon-sq {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      background: rgba(147, 51, 234, 0.2);
+      color: #f3e8ff;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn-icon-sq:active { transform: scale(0.9) rotate(-25deg); }
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.48);
+      color: #fecaca;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Admin KPI Grid */
+    .admin-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 13px;
+    }
+    @media (min-width: 500px) {
+      .admin-kpis { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi-box {
+      position: relative;
+      overflow: hidden;
+      background: rgba(11, 6, 28, 0.9);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      border-radius: 15px;
+      padding: 11px 10px;
+      text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .kpi-box::after { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; }
+    .kpi-box.amber { border-color: rgba(245, 158, 11, 0.42); background: linear-gradient(155deg, rgba(245, 158, 11, 0.14), rgba(11, 6, 28, 0.92)); }
+    .kpi-box.amber::after { background: linear-gradient(90deg, #f59e0b, #fde047); }
+    .kpi-box.green { border-color: rgba(34, 197, 94, 0.42); background: linear-gradient(155deg, rgba(34, 197, 94, 0.14), rgba(11, 6, 28, 0.92)); }
+    .kpi-box.green::after { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .kpi-box.cyan { border-color: rgba(56, 189, 248, 0.42); background: linear-gradient(155deg, rgba(56, 189, 248, 0.14), rgba(11, 6, 28, 0.92)); }
+    .kpi-box.cyan::after { background: linear-gradient(90deg, #0284c7, #a855f7); }
+    .kpi-box.low-stock { border-color: rgba(239, 68, 68, 0.65); background: linear-gradient(155deg, rgba(239, 68, 68, 0.2), rgba(11, 6, 28, 0.92)); }
+    .kpi-box.low-stock::after { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .kpi-box.pink { border-color: rgba(236, 72, 153, 0.45); background: linear-gradient(155deg, rgba(236, 72, 153, 0.15), rgba(11, 6, 28, 0.92)); }
+    .kpi-box.pink::after { background: linear-gradient(90deg, #ec4899, #a855f7); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px; }
+    .kpi-lbl { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 8px #f59e0b; animation: dotPulse 1.3s ease-in-out infinite; }
+    .kpi-val { font-size: 18px; font-weight: 900; color: #fff; line-height: 1.15; word-break: break-word; }
+    .kpi-sub { font-size: 10px; color: #d8b4fe; margin-top: 2px; opacity: 0.9; }
+
+    /* Search & Filter */
+    .search-wrap { position: relative; margin-bottom: 9px; }
+    .search-wrap .input { padding-left: 36px; padding-top: 10px; padding-bottom: 10px; font-size: 13px; border-radius: 12px; }
+    .search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: 0.75; pointer-events: none; }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: #0d0620;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .filter-chip.active {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.48), rgba(236, 72, 153, 0.35));
+      border-color: #f0abfc;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+    }
+
+    /* Admin 4 Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: rgba(8, 4, 20, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(147, 51, 234, 0.42);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: tabFade 0.28s ease; }
+    @keyframes tabFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Sub-tabs inside Stock */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .sub-tab-btn {
+      border: 1px solid var(--border);
+      background: #0c061c;
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .sub-tab-btn.active {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.42), rgba(236, 72, 153, 0.3));
+      border-color: #e879f9;
+      color: #fff;
+    }
+    .sub-tab-panel { display: none; }
+    .sub-tab-panel.active { display: block; }
+
+    .admin-subcard {
+      background: rgba(12, 6, 28, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.26);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .admin-subhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .admin-subhead strong { font-size: 13px; color: #f3e8ff; }
+
+    .stock-bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .stock-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+      transition: width 0.35s ease;
+    }
+    .stock-bar-fill.low { background: linear-gradient(90deg, #ef4444, #f59e0b); }
+
+    /* Order Cards */
+    .order-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(12, 6, 28, 0.94);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      border-radius: 16px;
+      padding: 13px 13px 13px 16px;
+      margin-bottom: 10px;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+    .order-card:hover { border-color: rgba(232, 121, 249, 0.5); transform: translateY(-1px); }
+    .order-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0; width: 4px;
+      background: linear-gradient(180deg, #f59e0b, #ec4899);
+    }
+    .order-card.done::before { background: linear-gradient(180deg, #16a34a, #4ade80); }
+    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .status-badge { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .status-wait { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .status-done { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .type-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(147, 51, 234, 0.24);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.4);
+    }
+    .type-badge.pulsa { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border-color: rgba(96, 165, 250, 0.45); }
+    .type-badge.token { background: rgba(245, 158, 11, 0.2); color: #fde047; border-color: rgba(251, 191, 36, 0.45); }
+    .order-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .order-codes {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(147, 51, 234, 0.16);
+      border: 1px dashed rgba(192, 132, 252, 0.45);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #f3e8ff;
+      word-break: break-all;
+    }
+    .order-actions-grid { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; margin-top: 10px; }
+
+    /* Stock & Price Editor Rows */
+    .stock-list {
+      max-height: 195px;
+      overflow-y: auto;
+      background: #080414;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      margin-top: 10px;
+    }
+    .stock-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(147, 51, 234, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      margin-bottom: 6px;
+    }
+    .stock-item:last-child { margin-bottom: 0; }
+    .stock-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #f3e8ff; word-break: break-all; }
+    .stock-actions { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
+    .stock-act-btn { border: none; border-radius: 7px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .stock-act-btn.edit { background: rgba(59, 130, 246, 0.25); border: 1px solid rgba(96, 165, 250, 0.45); color: #bfdbfe; }
+    .stock-act-btn.del { background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+    .prod-manage-list, .price-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 10px;
+    }
+    .prod-manage-row, .price-edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(8, 4, 20, 0.9);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      border-radius: 12px;
+      padding: 8px 10px;
+      flex-wrap: wrap;
+    }
+    .prod-manage-info, .price-edit-info { min-width: 110px; flex: 1; }
+    .prod-manage-name, .price-edit-name { font-size: 13px; font-weight: 800; color: #f3e8ff; }
+    .prod-manage-sub, .price-edit-sub { font-size: 10px; color: var(--muted); }
+    .prod-manage-controls { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+    .stk-mini-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: rgba(147, 51, 234, 0.25);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stk-mini-input {
+      width: 46px;
+      text-align: center;
+      background: rgba(20, 11, 44, 0.95);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      border-radius: 8px;
+      padding: 4px 2px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+    }
+    .price-input-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(20, 11, 44, 0.95);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      border-radius: 10px;
+      padding: 5px 8px;
+      width: 130px;
+      flex-shrink: 0;
+    }
+    .price-input-box span { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .price-input-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      outline: none;
+    }
+    .custom-add-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .custom-add-grid .input {
+      padding: 9px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    /* QRIS box */
+    .merchant-box { text-align: center; background: #0d0620; border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 12px; }
+    .merchant-box .name { font-size: 14px; font-weight: 800; color: #e9d5ff; }
+    .merchant-box .nmid { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .qris-frame { background: #fff; border-radius: 14px; padding: 10px; margin-bottom: 12px; text-align: center; color: #1f2937; }
+    .qris-frame img { max-width: 100%; max-height: 340px; border-radius: 8px; display: block; margin: 0 auto; }
+    .qris-fallback { padding: 24px 12px; font-size: 12px; color: #4b5563; }
+    .notice-box { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; }
+    .err-box { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; display: none; }
+    .err-box.show { display: block; }
+
+    /* Password wrapper */
+    .pw-wrap { position: relative; }
+    .pw-wrap .input { padding-right: 44px; }
+    .pw-eye {
+      position: absolute;
+      right: 8px; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; border: none; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(20px);
+      background: #24144a;
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 150;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .small-muted { font-size: 11px; color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .reveal, .admin-anim { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb one"></div>
+  <div class="bg-orb two"></div>
+
+  <!-- Splash Screen -->
+  <div class="splash" id="splashScreen">
+    <div class="splash-ring-wrap">
+      <div class="splash-ring"></div>
+      <div class="splash-badge">
+        <span class="big">CMP</span>
+        <span class="small">HOTSPOT</span>
+      </div>
+    </div>
+    <div class="splash-title">FAQI CREATIVE</div>
+    <div class="splash-sub">Voucher WiFi, Pulsa &amp; Token Listrik PLN</div>
+    <div class="splash-bar"><span></span></div>
+  </div>
+
+  <!-- Admin Welcome Transition Overlay -->
+  <div class="admin-welcome hide" id="adminWelcome">
+    <div class="splash-ring-wrap">
+      <div class="splash-ring fast"></div>
+      <div class="splash-badge round">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="splash-title"><span id="welcomeTypedTitle"></span><span class="typing-cursor sm">|</span></div>
+    <div class="splash-sub"><span id="welcomeTypedSub"></span><span class="typing-cursor sm">|</span></div>
+    <div class="splash-bar"><span id="welcomeProgressBar"></span></div>
+  </div>
+
+  <!-- Header -->
+  <header class="topbar reveal delay-1">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="avatar-wrap" id="avatarWrap">
+          <img id="avatarImg" src="49260.jpg" alt="Faqi Creative" />
+          <div class="avatar-fallback" id="avatarFallback" style="display:none;">FC</div>
+        </div>
+        <div>
+          <div class="brand-title"><span id="typedBrandName"></span><span class="typing-cursor sm">|</span></div>
+          <div class="brand-sub"><span id="typedBrandSub"></span><span class="typing-cursor sm">|</span></div>
+        </div>
+      </div>
+      <button type="button" class="btn-admin" id="btnOpenAdmin">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Admin
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero reveal delay-2">
+      <div class="cmp-badge">
+        <span class="big">CMP</span>
+        <span class="small">HOTSPOT</span>
+      </div>
+      <h1>CMP Hotspot</h1>
+      <div class="hero-typed-wrap">
+        <p class="hero-typed"><span id="typedHeroDetail"></span><span class="typing-cursor">|</span></p>
+      </div>
+      <div class="hero-tags" aria-label="Keunggulan layanan">
+        <span class="hero-tag">📶 WiFi Cepat</span>
+        <span class="hero-tag">📱 Pulsa All Operator</span>
+        <span class="hero-tag">⚡ Token Listrik PLN</span>
+        <span class="hero-tag">🕒 24 Jam</span>
+      </div>
+    </section>
+
+    <!-- Category Switcher -->
+    <div class="cat-switch reveal delay-3">
+      <button type="button" class="cat-btn active" id="catVoucher">📶 WiFi</button>
+      <button type="button" class="cat-btn" id="catPulsa">📱 Pulsa</button>
+      <button type="button" class="cat-btn" id="catToken">⚡ Token PLN</button>
+    </div>
+
+    <!-- Step 1: Data Pembeli -->
+    <section class="card reveal delay-4">
+      <div class="card-head">
+        <div class="step-wrap">
+          <span class="step-num">1</span>
+          <div>
+            <div class="step-title">Masukkan Data Pembeli</div>
+          </div>
+        </div>
+        <span class="pill-req">✓ Wajib</span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="buyerUsername">Username <span class="req">*</span></label>
+        <input type="text" id="buyerUsername" class="input" placeholder="Masukkan username Anda" autocomplete="off" />
+      </div>
+
+      <!-- Field Khusus Pulsa -->
+      <div class="field" id="pulsaTargetField" style="display:none;">
+        <label class="label" for="pulsaTargetPhone">No. HP Tujuan Pulsa <span class="req">*</span></label>
+        <input type="tel" id="pulsaTargetPhone" class="input" placeholder="Contoh: 0821xxxxxxxx" autocomplete="tel" />
+        <div class="op-pills" id="operatorPills">
+          <button type="button" class="op-pill active" data-op="Auto">Auto</button>
+          <button type="button" class="op-pill" data-op="Telkomsel">Telkomsel</button>
+          <button type="button" class="op-pill" data-op="Indosat">Indosat</button>
+          <button type="button" class="op-pill" data-op="XL">XL</button>
+          <button type="button" class="op-pill" data-op="Axis">Axis</button>
+          <button type="button" class="op-pill" data-op="Tri">Tri</button>
+          <button type="button" class="op-pill" data-op="Smartfren">Smartfren</button>
+          <button type="button" class="op-pill" data-op="By.U">By.U</button>
+        </div>
+        <div class="hint" id="opDetectedHint">Operator terdeteksi: <strong>-</strong></div>
+      </div>
+
+      <!-- Field Khusus Token Listrik PLN -->
+      <div id="tokenTargetField" style="display:none;">
+        <div class="field">
+          <label class="label" for="plnMeterNumber">No. Meter / ID Pelanggan PLN <span class="req">*</span></label>
+          <input type="tel" id="plnMeterNumber" class="input" placeholder="Contoh: 14123456789 (11-12 digit)" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label class="label" for="plnOwnerName">Nama Pemilik Meteran (Opsional)</label>
+          <input type="text" id="plnOwnerName" class="input" placeholder="Contoh: Bpk. Ahmad" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <label class="label" for="buyerWa" style="margin-bottom:0;">No. WhatsApp Pembeli <span class="req">*</span></label>
+          <button type="button" class="mini-link-btn" id="btnCopyTargetToWa" style="display:none;">Sama dgn No. Tujuan</button>
+        </div>
+        <input type="tel" id="buyerWa" class="input" placeholder="Contoh: 081234567890" autocomplete="tel" />
+        <div class="hint" id="waHintText">Kode voucher akan dikirim ke nomor ini setelah pembayaran diverifikasi admin.</div>
+      </div>
+    </section>
+
+    <!-- Step 2A: Paket Voucher -->
+    <section class="card reveal delay-5" id="sectionVoucher">
+      <div class="card-head">
+        <div class="step-wrap">
+          <span class="step-num">2</span>
+          <div>
+            <div class="step-title">Pilih Paket Voucher</div>
+            <div class="step-sub">Gunakan tombol (−) dan (+) untuk mengatur jumlah</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pkg-item" id="pkg2kCard">
+        <div class="pkg-left">
+          <div class="pkg-icon-box ticket" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+              <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+            </svg>
+          </div>
+          <div class="pkg-info">
+            <h3>Voucher 2K</h3>
+            <div class="pkg-price" id="frontPrice2k">Rp 2.000</div>
+            <div class="pkg-stock">Stok: <strong id="stock2kCount">0</strong></div>
+          </div>
+        </div>
+        <div class="qty-box">
+          <button type="button" class="qty-btn" data-pack="2k" data-delta="-1">−</button>
+          <span class="qty-val" id="qty2k">0</span>
+          <button type="button" class="qty-btn plus" data-pack="2k" data-delta="1">+</button>
+        </div>
+      </div>
+
+      <div class="pkg-item v5k" id="pkg5kCard">
+        <div class="pkg-left">
+          <div class="pkg-icon-box crown" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+            </svg>
+          </div>
+          <div class="pkg-info">
+            <h3>Voucher 5K</h3>
+            <div class="pkg-price" id="frontPrice5k">Rp 5.000</div>
+            <div class="pkg-stock">Stok: <strong id="stock5kCount">0</strong></div>
+          </div>
+        </div>
+        <div class="qty-box">
+          <button type="button" class="qty-btn" data-pack="5k" data-delta="-1">−</button>
+          <span class="qty-val" id="qty5k">0</span>
+          <button type="button" class="qty-btn plus" data-pack="5k" data-delta="1">+</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2B: Paket Pulsa -->
+    <section class="card reveal delay-5" id="sectionPulsa" style="display:none;">
+      <div class="card-head">
+        <div class="step-wrap">
+          <span class="step-num">2</span>
+          <div>
+            <div class="step-title">Pilih Nominal Pulsa</div>
+            <div class="step-sub">Urut dari harga termurah ke termahal</div>
+          </div>
+        </div>
+        <span class="pill-req" style="color:#93c5fd;background:rgba(59,130,246,0.16);border-color:rgba(96,165,250,0.4);">All Operator</span>
+      </div>
+      <div class="pulsa-grid" id="pulsaGrid"></div>
+    </section>
+
+    <!-- Step 2C: Paket Token Listrik PLN -->
+    <section class="card reveal delay-5" id="sectionToken" style="display:none;">
+      <div class="card-head">
+        <div class="step-wrap">
+          <span class="step-num">2</span>
+          <div>
+            <div class="step-title">Pilih Nominal Token PLN</div>
+            <div class="step-sub">Urut dari harga termurah ke termahal</div>
+          </div>
+        </div>
+        <span class="pill-req" style="color:#fde047;background:rgba(245,158,11,0.16);border-color:rgba(251,191,36,0.45);">PLN Prabayar</span>
+      </div>
+      <div class="pulsa-grid" id="tokenGrid"></div>
+    </section>
+
+    <!-- Step 3: Pembayaran -->
+    <section class="card reveal delay-6">
+      <div class="card-head">
+        <div class="step-wrap">
+          <span class="step-num">3</span>
+          <div>
+            <div class="step-title">Metode Pembayaran</div>
+            <div class="step-sub">Pilih bayar QRIS atau Chat Admin / Hutang</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <button type="button" class="btn btn-primary btn-shimmer" id="btnPayQris">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="5" height="5" x="3" y="3" rx="1"/>
+            <rect width="5" height="5" x="16" y="3" rx="1"/>
+            <rect width="5" height="5" x="3" y="16" rx="1"/>
+            <path d="M21 16h-3a2 2 0 0 0-2 2v3"/>
+            <path d="M21 21v.01"/>
+            <path d="M12 7v3a2 2 0 0 1-2 2H7"/>
+          </svg>
+          Bayar QRIS
+        </button>
+        <button type="button" class="btn btn-wa" id="btnChatDebt">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+          Chat Admin / Hutang via WA
+        </button>
+      </div>
+    </section>
+
+    <!-- Foto Rumah / Tempat -->
+    <section class="card reveal delay-7" id="housePhotoCard">
+      <div class="card-head">
+        <div class="step-wrap">
+          <span class="step-num">🏠</span>
+          <div>
+            <div class="step-title">Bisa Beli Langsung</div>
+            <div class="step-sub">Campalagian, Polewali Mandar</div>
+          </div>
+        </div>
+        <span class="pill-req">Offline</span>
+      </div>
+
+      <div class="loc-photo-wrap">
+        <img id="houseImg" src="rumah.jpg" alt="Foto Tempat Faqi Creative" />
+        <div class="loc-fallback" id="houseFallback" style="display:none;">
+          Simpan foto rumah dengan nama <strong>rumah.jpg</strong> di folder yang sama dengan <code>index.html</code> (atau upload di Panel Admin → Pengaturan).
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer reveal delay-7">
+      <div class="footer-top">
+        <div class="footer-brand">FAQI CREATIVE</div>
+        <div class="footer-live"><span class="dot"></span>ONLINE 24 JAM</div>
+      </div>
+      <div class="footer-desc">CMP Hotspot • Voucher WiFi, Pulsa All Operator &amp; Token Listrik PLN</div>
+
+      <div class="footer-grid">
+        <div class="footer-stat"><span class="ico">💳</span><span class="txt">QRIS<br />Resmi</span></div>
+        <div class="footer-stat"><span class="ico">🛡️</span><span class="txt">Cek Manual<br />Admin</span></div>
+        <div class="footer-stat"><span class="ico">🏠</span><span class="txt">Bisa Beli<br />Langsung</span></div>
+      </div>
+
+      <div class="footer-actions">
+        <a href="#" id="footerWaLink" class="footer-wa">💬 Chat Admin WA</a>
+        <button type="button" class="footer-copy-btn" id="btnCopyAdminWa">📋 +6285191521059</button>
+      </div>
+
+      <div class="footer-copy">© 2026 Faqi Creative • All Rights Reserved</div>
+    </footer>
+  </main>
+
+  <!-- Sticky Bottom Total Bar -->
+  <div class="sticky-total-bar">
+    <div class="sticky-total-inner">
+      <span class="sticky-total-lbl">Total Pembayaran</span>
+      <span class="sticky-total-val" id="totalAmount">Rp 0</span>
+    </div>
+  </div>
+
+  <!-- Floating WA -->
+  <button type="button" class="fab-wa" id="fabWa" title="Chat Admin WA">💬</button>
+
+  <!-- Modal QRIS -->
+  <div class="modal-backdrop" id="qrisModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Pembayaran QRIS</div>
+          <div class="modal-sub">Scan dengan 1 HP (simpan galeri) atau HP ke-2</div>
+        </div>
+        <button type="button" class="btn-close" data-close="qrisModal">×</button>
+      </div>
+
+      <div class="merchant-box">
+        <div class="name">FAQI CREATIVE</div>
+        <div class="nmid">NMID: <strong>ID1026674795913</strong> • Terminal: A01</div>
+      </div>
+
+      <div class="qris-frame">
+        <img id="qrisImg" src="48465.png" alt="QRIS FAQI CREATIVE" />
+        <div class="qris-fallback" id="qrisFallback" style="display:none;">
+          <strong>File QRIS (48465.png) belum ditemukan.</strong><br />
+          Pastikan <code>48465.png</code> berada di folder yang sama dengan <code>index.html</code>, atau upload lewat Panel Admin → Pengaturan.
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-soft" id="btnSaveQris">⬇ Simpan QRIS</button>
+        <button type="button" class="btn btn-soft" id="btnCopyNmid">📋 Salin NMID</button>
+      </div>
+
+      <div class="notice-box">
+        <strong>Penting:</strong> Kode voucher / pulsa / token PLN <strong>tidak diproses otomatis</strong> sebelum pembayaran diverifikasi Admin.
+      </div>
+
+      <div class="total-row">
+        <span class="total-label">Total Bayar</span>
+        <span class="total-amount" id="modalQrisTotal">Rp 0</span>
+      </div>
+
+      <button type="button" class="btn btn-wa" id="btnSendProof">
+        ✅ Kirim Bukti Bayar ke WA Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Login Admin -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal login-modal-card">
+      <div class="modal-head">
+        <div class="login-brand-row">
+          <div class="login-shield" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="modal-title"><span id="typedLoginTitle"></span><span class="typing-cursor sm">|</span></div>
+            <div class="login-typed-box"><span id="typedLoginSub"></span><span class="typing-cursor sm">|</span></div>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-close="loginModal">×</button>
+      </div>
+
+      <div class="sec-badge">🔐 SHA-256 ENCRYPTED • AUTO-LOGOUT 5 MENIT</div>
+      <div class="err-box" id="loginErr"></div>
+
+      <div class="field">
+        <label class="label" for="loginUser">Username</label>
+        <input type="text" id="loginUser" name="admin_user_x" class="input" placeholder="Masukkan username admin" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label class="label" for="loginPass">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPass" name="admin_pass_x" class="input" placeholder="Masukkan password admin" autocomplete="new-password" />
+          <button type="button" class="pw-eye" data-toggle-pw="loginPass" title="Lihat/sembunyikan password">👁</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-shimmer" id="btnDoLogin" style="margin-top:8px;">
+        🔒 Masuk Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- Dashboard Admin (4 Tab) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal admin-modal-card">
+      <div class="modal-head admin-anim a-d1" style="margin-bottom:10px;">
+        <div>
+          <div class="modal-title" style="background:linear-gradient(90deg,#f3e8ff,#f9a8d4,#7dd3fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">⚡ Dashboard Admin</div>
+          <div class="modal-sub">Faqi Creative • CMP Hotspot Command Center</div>
+        </div>
+        <button type="button" class="btn-close" data-close="adminModal">×</button>
+      </div>
+
+      <div class="admin-hero-bar admin-anim a-d1">
+        <div class="admin-id-wrap">
+          <div class="admin-avatar-wrap">
+            <img id="adminAvatarImg" src="49260.jpg" alt="Admin" />
+            <div class="avatar-fallback" id="adminAvatarFallback" style="display:none;">FC</div>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:900;" id="adminDisplayUser">admin_faqi</div>
+            <div class="admin-status-pill"><span class="live-dot"></span>ONLINE • SESSION ACTIVE</div>
+          </div>
+        </div>
+        <div class="admin-toolbar">
+          <span class="session-timer-pill" id="sessionTimerDisplay" title="Sisa waktu sesi idle">05:00</span>
+          <button type="button" class="btn-icon-sq" id="btnRefreshAdmin" title="Refresh data dashboard">↻</button>
+          <button type="button" class="btn-logout" id="btnLogout">Logout</button>
+        </div>
+      </div>
+
+      <div class="admin-kpis admin-anim a-d2">
+        <div class="kpi-box amber">
+          <div class="kpi-top"><span class="kpi-lbl">Menunggu</span><span class="kpi-dot"></span></div>
+          <div class="kpi-val" id="kpiWait">0</div>
+          <div class="kpi-sub">Perlu verifikasi</div>
+        </div>
+        <div class="kpi-box green">
+          <div class="kpi-top"><span class="kpi-lbl">Selesai</span><span>✅</span></div>
+          <div class="kpi-val" id="kpiDone">0</div>
+          <div class="kpi-sub">Pesanan lunas</div>
+        </div>
+        <div class="kpi-box cyan" id="kpiStockBox">
+          <div class="kpi-top"><span class="kpi-lbl">Stok WiFi</span><span id="kpiStockIco">📦</span></div>
+          <div class="kpi-val" id="kpiStock">0</div>
+          <div class="kpi-sub" id="kpiStockSub">Voucher siap</div>
+        </div>
+        <div class="kpi-box pink">
+          <div class="kpi-top"><span class="kpi-lbl">Omset</span><span>💰</span></div>
+          <div class="kpi-val" id="kpiRevenue" style="font-size:15px;">Rp 0</div>
+          <div class="kpi-sub">Pesanan selesai</div>
+        </div>
+      </div>
+
+      <div class="tabs admin-anim a-d3">
+        <button type="button" class="tab-btn active" data-tab="orders">🧾 Pesanan</button>
+        <button type="button" class="tab-btn" data-tab="stock">🎟️ Stok</button>
+        <button type="button" class="tab-btn" data-tab="prices">💲 Harga</button>
+        <button type="button" class="tab-btn" data-tab="settings">⚙️ Atur</button>
+      </div>
+
+      <!-- Tab: Orders -->
+      <div class="tab-panel active admin-anim a-d4" id="tab-orders">
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="orderSearchInput" class="input" placeholder="Cari nama, ID pesanan, no. HP, atau ID PLN..." autocomplete="off" />
+        </div>
+        <div class="filter-row" id="orderFilters">
+          <button type="button" class="filter-chip active" data-filter="all">Semua</button>
+          <button type="button" class="filter-chip" data-filter="wait">Menunggu</button>
+          <button type="button" class="filter-chip" data-filter="done">Selesai</button>
+          <button type="button" class="filter-chip" data-filter="voucher">WiFi</button>
+          <button type="button" class="filter-chip" data-filter="pulsa">Pulsa</button>
+          <button type="button" class="filter-chip" data-filter="token">Token</button>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+
+      <!-- Tab: Stock (WiFi, Pulsa, Token) -->
+      <div class="tab-panel admin-anim a-d4" id="tab-stock">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab-btn active" data-subtab="wifi">📶 WiFi</button>
+          <button type="button" class="sub-tab-btn" data-subtab="pulsa">📱 Pulsa</button>
+          <button type="button" class="sub-tab-btn" data-subtab="token">⚡ Token</button>
+        </div>
+
+        <!-- Sub-tab WiFi -->
+        <div class="sub-tab-panel active" id="subtab-wifi">
+          <div class="admin-subcard">
+            <div class="admin-subhead">
+              <strong>Voucher 2K</strong>
+              <span class="pill-req" id="badgeStock2k">0 kode</span>
+            </div>
+            <div class="stock-bar-track"><div class="stock-bar-fill" id="barStock2k" style="width:0%;"></div></div>
+            <textarea id="inputStock2k" class="textarea" rows="3" placeholder="1 kode per baris, contoh:&#10;CMP2K-ABC1"></textarea>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddStock2k">+ Tambah 2K</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="btnClearStock2k">Kosongkan</button>
+            </div>
+            <div class="stock-list" id="listStock2k"></div>
+          </div>
+
+          <div class="admin-subcard">
+            <div class="admin-subhead">
+              <strong>Voucher 5K</strong>
+              <span class="pill-req" id="badgeStock5k">0 kode</span>
+            </div>
+            <div class="stock-bar-track"><div class="stock-bar-fill" id="barStock5k" style="width:0%;"></div></div>
+            <textarea id="inputStock5k" class="textarea" rows="3" placeholder="1 kode per baris, contoh:&#10;CMP5K-XYZ1"></textarea>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddStock5k">+ Tambah 5K</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="btnClearStock5k">Kosongkan</button>
+            </div>
+            <div class="stock-list" id="listStock5k"></div>
+          </div>
+        </div>
+
+        <!-- Sub-tab Pulsa -->
+        <div class="sub-tab-panel" id="subtab-pulsa">
+          <div class="admin-subcard">
+            <div class="admin-subhead"><strong>➕ Tambah Pulsa Baru (Tulisan)</strong></div>
+            <div class="custom-add-grid">
+              <input type="text" id="addPulsaLabel" class="input" placeholder="Nama (cth: Pulsa 7rb)" />
+              <input type="text" id="addPulsaDays" class="input" placeholder="Masa aktif (cth: 10 Hari)" />
+              <input type="number" id="addPulsaPrice" class="input" placeholder="Harga (cth: 8000)" min="0" />
+              <input type="number" id="addPulsaStock" class="input" placeholder="Stok awal (cth: 10)" min="0" />
+            </div>
+            <button type="button" class="btn btn-cyan btn-sm" id="btnAddCustomPulsa">+ Tambah ke Daftar Pulsa</button>
+          </div>
+
+          <div class="admin-subcard">
+            <div class="admin-subhead">
+              <strong>Kelola Stok Pulsa (Termurah → Termahal)</strong>
+              <button type="button" class="mini-link-btn" id="btnPlus10Pulsa">+10 Semua</button>
+            </div>
+            <div class="prod-manage-list" id="listManagePulsa"></div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSavePulsaStock">💾 Simpan Semua Stok Pulsa</button>
+          </div>
+        </div>
+
+        <!-- Sub-tab Token -->
+        <div class="sub-tab-panel" id="subtab-token">
+          <div class="admin-subcard">
+            <div class="admin-subhead"><strong>➕ Tambah Token PLN Baru (Tulisan)</strong></div>
+            <div class="custom-add-grid">
+              <input type="text" id="addTokenLabel" class="input" placeholder="Nama (cth: Token 30rb)" />
+              <input type="text" id="addTokenSub" class="input" placeholder="Ket (cth: PLN Prabayar)" />
+              <input type="number" id="addTokenPrice" class="input" placeholder="Harga (cth: 32500)" min="0" />
+              <input type="number" id="addTokenStock" class="input" placeholder="Stok awal (cth: 5)" min="0" />
+            </div>
+            <button type="button" class="btn btn-warn btn-sm" id="btnAddCustomToken">+ Tambah ke Daftar Token</button>
+          </div>
+
+          <div class="admin-subcard">
+            <div class="admin-subhead">
+              <strong>Kelola Stok Token PLN (Termurah → Termahal)</strong>
+              <button type="button" class="mini-link-btn" id="btnPlus5Token">+5 Semua</button>
+            </div>
+            <div class="prod-manage-list" id="listManageToken"></div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveTokenStock">💾 Simpan Semua Stok Token</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Prices -->
+      <div class="tab-panel admin-anim a-d4" id="tab-prices">
+        <div class="admin-subcard">
+          <div class="admin-subhead"><strong>Harga Voucher WiFi</strong></div>
+          <div class="price-edit-row" style="margin-bottom:8px;">
+            <div class="price-edit-info"><div class="price-edit-name">Voucher 2K</div></div>
+            <div class="price-input-box"><span>Rp</span><input type="number" id="editPrice2k" min="0" /></div>
+          </div>
+          <div class="price-edit-row" style="margin-bottom:10px;">
+            <div class="price-edit-info"><div class="price-edit-name">Voucher 5K</div></div>
+            <div class="price-input-box"><span>Rp</span><input type="number" id="editPrice5k" min="0" /></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveWifiPrices">💾 Simpan Harga WiFi</button>
+        </div>
+
+        <div class="admin-subcard">
+          <div class="admin-subhead">
+            <strong>Harga Pulsa All Operator</strong>
+            <button type="button" class="mini-link-btn" id="btnResetPulsaPrices">Reset</button>
+          </div>
+          <div class="price-edit-list" id="priceListPulsa"></div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSavePulsaPrices">💾 Simpan Harga Pulsa</button>
+        </div>
+
+        <div class="admin-subcard">
+          <div class="admin-subhead">
+            <strong>Harga Token Listrik PLN</strong>
+            <button type="button" class="mini-link-btn" id="btnResetTokenPrices">Reset</button>
+          </div>
+          <div class="price-edit-list" id="priceListToken"></div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveTokenPrices">💾 Simpan Harga Token</button>
+        </div>
+      </div>
+
+      <!-- Tab: Settings -->
+      <div class="tab-panel admin-anim a-d4" id="tab-settings">
+        <div class="admin-subcard">
+          <div class="admin-subhead"><strong>Kontak &amp; Media</strong></div>
+          <div class="field">
+            <label class="label" for="setAdminWa">Nomor WhatsApp Admin</label>
+            <input type="tel" id="setAdminWa" class="input" placeholder="+6285191521059" />
+            <button type="button" class="btn btn-soft btn-sm" id="btnSaveWa" style="margin-top:8px;">Simpan Nomor WA</button>
+          </div>
+          <div class="field">
+            <label class="label" for="uploadHouse">Upload / Ganti Foto Rumah</label>
+            <input type="file" id="uploadHouse" class="input" accept="image/*" />
+          </div>
+          <div class="field">
+            <label class="label" for="uploadQris">Upload / Ganti Gambar QRIS</label>
+            <input type="file" id="uploadQris" class="input" accept="image/*" />
+          </div>
+          <div class="field">
+            <label class="label" for="uploadAvatar">Upload / Ganti Foto Profil</label>
+            <input type="file" id="uploadAvatar" class="input" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="admin-subcard">
+          <div class="admin-subhead"><strong>Backup &amp; Restore Data</strong></div>
+          <div class="small-muted" style="margin-bottom:9px;">Simpan atau pulihkan pesanan, stok, harga, dan produk kustom dalam file JSON.</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-cyan btn-sm" id="btnBackupJson">⬇ Backup JSON</button>
+            <label class="btn btn-soft btn-sm" style="margin:0;cursor:pointer;">
+              ⬆ Restore JSON
+              <input type="file" id="inputRestoreJson" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="admin-subcard">
+          <div class="admin-subhead"><strong>Keamanan Admin</strong></div>
+          <input type="text" id="newAdminUser" class="input" placeholder="Username baru" style="margin-bottom:8px;" />
+          <div class="pw-wrap" style="margin-bottom:8px;">
+            <input type="password" id="newAdminPass" class="input" placeholder="Password baru (min. 6 karakter)" />
+            <button type="button" class="pw-eye" data-toggle-pw="newAdminPass">👁</button>
+          </div>
+          <div class="pw-wrap" style="margin-bottom:8px;">
+            <input type="password" id="newAdminPassConfirm" class="input" placeholder="Ulangi password baru" />
+            <button type="button" class="pw-eye" data-toggle-pw="newAdminPassConfirm">👁</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveCreds">Simpan Kredensial Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const KEYS = {
+        stock2k: 'fc_stock_2k',
+        stock5k: 'fc_stock_5k',
+        stockPulsa: 'fc_stock_pulsa_v1',
+        stockToken: 'fc_stock_token_v1',
+        pricesWifi: 'fc_prices_wifi_v1',
+        pricesPulsa: 'fc_prices_pulsa_v1',
+        pricesToken: 'fc_prices_token_v1',
+        customPulsa: 'fc_custom_pulsa_v1',
+        customToken: 'fc_custom_token_v1',
+        hiddenPulsa: 'fc_hidden_pulsa_v1',
+        hiddenToken: 'fc_hidden_token_v1',
+        orders: 'fc_orders',
+        wa: 'fc_admin_wa',
+        house: 'fc_house_data',
+        qris: 'fc_qris_data',
+        avatar: 'fc_avatar_data',
+        auth: 'fc_admin_auth_v3',
+        session: 'fc_admin_session_v3',
+        lock: 'fc_admin_lock_v3'
+      };
+
+      const DEFAULT_WA = '+6285191521059';
+      const NMID_VALUE = 'ID1026674795913';
+      const IDLE_LIMIT_MS = 5 * 60 * 1000;
+      const MAX_FAILS = 3;
+      const LOCK_MS = 60 * 1000;
+      const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+
+      const OPERATOR_META = {
+        'Telkomsel': { code: 'TSEL', bg: 'linear-gradient(135deg,#dc2626,#ef4444)' },
+        'Indosat':   { code: 'IM3',  bg: 'linear-gradient(135deg,#ca8a04,#f59e0b)' },
+        'XL':        { code: 'XL',   bg: 'linear-gradient(135deg,#1d4ed8,#3b82f6)' },
+        'Axis':      { code: 'AXIS', bg: 'linear-gradient(135deg,#7e22ce,#a855f7)' },
+        'Tri':       { code: '3',    bg: 'linear-gradient(135deg,#ea580c,#fb923c)' },
+        'Smartfren': { code: 'SF',   bg: 'linear-gradient(135deg,#be185d,#ec4899)' },
+        'By.U':      { code: 'by.U', bg: 'linear-gradient(135deg,#0284c7,#38bdf8)' },
+        'default':   { code: 'PULSA', bg: 'linear-gradient(135deg,#6366f1,#a855f7)' }
+      };
+
+      const DEFAULT_WIFI_PRICES = { '2k': 2000, '5k': 5000 };
+
+      const BASE_PULSA_PRODUCTS = [
+        { id: 'p2', nominal: 2000, label: 'Pulsa 2rb', days: '7 Hari', price: 3300 },
+        { id: 'p3', nominal: 3000, label: 'Pulsa 3rb', days: '7 Hari', price: 4750 },
+        { id: 'p5', nominal: 5000, label: 'Pulsa 5rb', days: '7 Hari', price: 6000 },
+        { id: 'p10', nominal: 10000, label: 'Pulsa 10rb', days: '15 Hari', price: 11000 },
+        { id: 'p15', nominal: 15000, label: 'Pulsa 15rb', days: '30 Hari', price: 15990 },
+        { id: 'p20', nominal: 20000, label: 'Pulsa 20rb', days: '30 Hari', price: 20990 },
+        { id: 'p25', nominal: 25000, label: 'Pulsa 25rb', days: '30 Hari', price: 25990 },
+        { id: 'p30', nominal: 30000, label: 'Pulsa 30rb', days: '30 Hari', price: 30990 },
+        { id: 'p40', nominal: 40000, label: 'Pulsa 40rb', days: '30 Hari', price: 40990 },
+        { id: 'p50', nominal: 50000, label: 'Pulsa 50rb', days: '45 Hari', price: 50500 },
+        { id: 'p75', nominal: 75000, label: 'Pulsa 75rb', days: '45 Hari', price: 75000 },
+        { id: 'p100', nominal: 100000, label: 'Pulsa 100rb', days: '60 Hari', price: 99500 },
+        { id: 'p150', nominal: 150000, label: 'Pulsa 150rb', days: '120 Hari', price: 149500 },
+        { id: 'p200', nominal: 200000, label: 'Pulsa 200rb', days: '150 Hari', price: 200000 },
+        { id: 'p300', nominal: 300000, label: 'Pulsa 300rb', days: '180 Hari', price: 300000 },
+        { id: 'p500', nominal: 500000, label: 'Pulsa 500rb', days: '240 Hari', price: 499000 }
+      ];
+
+      const BASE_TOKEN_PRODUCTS = [
+        { id: 't20', nominal: 20000, label: 'Token 20rb', sub: 'PLN Prabayar', price: 22500 },
+        { id: 't50', nominal: 50000, label: 'Token 50rb', sub: 'PLN Prabayar', price: 52500 },
+        { id: 't100', nominal: 100000, label: 'Token 100rb', sub: 'PLN Prabayar', price: 102500 },
+        { id: 't200', nominal: 200000, label: 'Token 200rb', sub: 'PLN Prabayar', price: 202500 },
+        { id: 't500', nominal: 500000, label: 'Token 500rb', sub: 'PLN Prabayar', price: 502500 },
+        { id: 't1000', nominal: 1000000, label: 'Token 1jt', sub: 'PLN Prabayar', price: 1002500 }
+      ];
+
+      const TYPING_LINES = {
+        brandName: ['FAQI CREATIVE', 'CMP HOTSPOT', 'FAQI CREATIVE • CMP'],
+        brandSub: ['CMP Hotspot, Pulsa & PLN', 'Campalagian • Polewali Mandar', 'Voucher WiFi & All Operator'],
+        heroDetail: [
+          'Voucher WiFi 2K & 5K siap pakai • koneksi stabil',
+          'Pulsa All Operator 2rb s/d 500rb • proses cepat',
+          'Token Listrik PLN 20rb s/d 1jt • langsung kirim',
+          'Bayar QRIS resmi & verifikasi manual oleh admin',
+          'Bisa beli langsung offline • layanan aktif 24 jam'
+        ],
+        loginTitle: ['Login Admin', 'Akses Terenkripsi'],
+        loginSub: [
+          'Khusus pengelola Faqi Creative',
+          'Akses aman dashboard CMP Hotspot',
+          'Verifikasi pesanan & kelola stok',
+          'Auto-logout otomatis 5 menit'
+        ]
+      };
+
+      const state = {
+        mode: 'voucher',
+        orderFilter: 'all',
+        orderQuery: '',
+        qty2k: 0,
+        qty5k: 0,
+        selectedPulsaId: 'p10',
+        selectedTokenId: 't20',
+        selectedOp: 'Auto',
+        idleTimer: null,
+        countdownInterval: null
+      };
+
+      function $(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); toast(successMsg); }
+        catch (e) { toast(text); }
+        document.body.removeChild(ta);
+      }
+
+      function startTypewriterLoop(elId, phrases, opts) {
+        const el = $(elId);
+        if (!el || !Array.isArray(phrases) || !phrases.length) return;
+        const typeSpeed = (opts && opts.typeSpeed) || 70;
+        const deleteSpeed = (opts && opts.deleteSpeed) || 38;
+        const holdTime = (opts && opts.holdTime) || 1500;
+        const startDelay = (opts && opts.startDelay) || 0;
+
+        let phraseIdx = 0, charIdx = 0, deleting = false;
+        function tick() {
+          const current = phrases[phraseIdx];
+          if (!deleting) {
+            charIdx++;
+            el.textContent = current.slice(0, charIdx);
+            if (charIdx >= current.length) { deleting = true; setTimeout(tick, holdTime); return; }
+            setTimeout(tick, typeSpeed);
+          } else {
+            charIdx--;
+            el.textContent = current.slice(0, Math.max(0, charIdx));
+            if (charIdx <= 0) { deleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; setTimeout(tick, 240); return; }
+            setTimeout(tick, deleteSpeed);
+          }
+        }
+        setTimeout(tick, startDelay);
+      }
+
+      function typeOnce(elId, text, speed) {
+        const el = $(elId);
+        if (!el) return;
+        el.textContent = '';
+        let i = 0;
+        clearInterval(el._tw);
+        el._tw = setInterval(() => {
+          i++;
+          el.textContent = text.slice(0, i);
+          if (i >= text.length) clearInterval(el._tw);
+        }, speed || 36);
+      }
+
+      function normalizeWa(raw) {
+        let num = String(raw || '').replace(/\D/g, '');
+        if (num.startsWith('0')) num = '62' + num.slice(1);
+        else if (num.startsWith('8')) num = '62' + num;
+        return num;
+      }
+
+      function formatRp(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
+
+      function getJson(key, fallback) {
+        try { const val = localStorage.getItem(key); return val ? JSON.parse(val) : fallback; }
+        catch (e) { return fallback; }
+      }
+      function setJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+      function getWifiPrices() {
+        const saved = getJson(KEYS.pricesWifi, {});
+        return {
+          '2k': Number(saved['2k'] != null ? saved['2k'] : DEFAULT_WIFI_PRICES['2k']),
+          '5k': Number(saved['5k'] != null ? saved['5k'] : DEFAULT_WIFI_PRICES['5k'])
+        };
+      }
+
+      function sortByPriceAsc(list, priceMap) {
+        return list.slice().sort((a, b) => {
+          const pa = Number(priceMap[a.id] != null ? priceMap[a.id] : a.price);
+          const pb = Number(priceMap[b.id] != null ? priceMap[b.id] : b.price);
+          if (pa !== pb) return pa - pb;
+          return String(a.label).localeCompare(String(b.label), 'id');
+        });
+      }
+
+      function getPulsaList() {
+        const hidden = getJson(KEYS.hiddenPulsa, []);
+        const custom = getJson(KEYS.customPulsa, []).map(p => Object.assign({}, p, { isCustom: true }));
+        const priceMap = getJson(KEYS.pricesPulsa, {});
+        const base = BASE_PULSA_PRODUCTS.filter(p => !hidden.includes(p.id)).map(p => Object.assign({}, p, { isCustom: false }));
+        return sortByPriceAsc(base.concat(custom), priceMap);
+      }
+
+      function getTokenList() {
+        const hidden = getJson(KEYS.hiddenToken, []);
+        const custom = getJson(KEYS.customToken, []).map(p => Object.assign({}, p, { isCustom: true }));
+        const priceMap = getJson(KEYS.pricesToken, {});
+        const base = BASE_TOKEN_PRODUCTS.filter(p => !hidden.includes(p.id)).map(p => Object.assign({}, p, { isCustom: false }));
+        return sortByPriceAsc(base.concat(custom), priceMap);
+      }
+
+      function getProductPrice(kind, id) {
+        if (kind === 'pulsa') {
+          const map = getJson(KEYS.pricesPulsa, {});
+          if (map[id] != null) return Number(map[id]);
+          const found = getPulsaList().find(p => p.id === id);
+          return found ? Number(found.price) : 0;
+        }
+        const map = getJson(KEYS.pricesToken, {});
+        if (map[id] != null) return Number(map[id]);
+        const found = getTokenList().find(p => p.id === id);
+        return found ? Number(found.price) : 0;
+      }
+
+      function getStockMap(kind) {
+        return getJson(kind === 'pulsa' ? KEYS.stockPulsa : KEYS.stockToken, {});
+      }
+      function getProductStock(kind, id) {
+        const map = getStockMap(kind);
+        return Math.max(0, parseInt(map[id] != null ? map[id] : 10, 10) || 0);
+      }
+
+      function detectOperator(phone) {
+        const clean = normalizeWa(phone);
+        if (!clean || clean.length < 5) return '-';
+        const p4 = clean.slice(2, 6);
+        const p3 = '0' + p4.slice(0, 3);
+        if (['0851'].includes(p3) && clean.startsWith('628515')) return 'By.U';
+        if (['0811','0812','0813','0821','0822','0823','0851','0852','0853'].includes(p3)) return 'Telkomsel';
+        if (['0814','0815','0816','0855','0856','0857','0858'].includes(p3)) return 'Indosat';
+        if (['0817','0818','0819','0859','0877','0878'].includes(p3)) return 'XL';
+        if (['0831','0832','0833','0838'].includes(p3)) return 'Axis';
+        if (['0895','0896','0897','0898','0899'].includes(p3)) return 'Tri';
+        if (['0881','0882','0883','0884','0885','0886','0887','0888','0889'].includes(p3)) return 'Smartfren';
+        return 'Lainnya';
+      }
+
+      function getActiveOperator() {
+        if (state.selectedOp && state.selectedOp !== 'Auto') return state.selectedOp;
+        return detectOperator($('pulsaTargetPhone').value);
+      }
+      function getOperatorMeta(opName) { return OPERATOR_META[opName] || OPERATOR_META['default']; }
+      function getSelectedPulsa() {
+        const list = getPulsaList();
+        return list.find(p => p.id === state.selectedPulsaId) || list[0] || null;
+      }
+      function getSelectedToken() {
+        const list = getTokenList();
+        return list.find(p => p.id === state.selectedTokenId) || list[0] || null;
+      }
+
+      function initDefaultData() {
+        if (!localStorage.getItem(KEYS.stock2k)) setJson(KEYS.stock2k, ['CMP2K-1001', 'CMP2K-1002', 'CMP2K-1003', 'CMP2K-1004']);
+        if (!localStorage.getItem(KEYS.stock5k)) setJson(KEYS.stock5k, ['CMP5K-2001', 'CMP5K-2002', 'CMP5K-2003', 'CMP5K-2004', 'CMP5K-2005']);
+        if (!localStorage.getItem(KEYS.orders)) setJson(KEYS.orders, []);
+        if (!localStorage.getItem(KEYS.stockPulsa)) {
+          const sp = {};
+          BASE_PULSA_PRODUCTS.forEach(p => { sp[p.id] = 10; });
+          setJson(KEYS.stockPulsa, sp);
+        }
+        if (!localStorage.getItem(KEYS.stockToken)) {
+          const st = {};
+          BASE_TOKEN_PRODUCTS.forEach(p => { st[p.id] = 10; });
+          setJson(KEYS.stockToken, st);
+        }
+        const savedWa = localStorage.getItem(KEYS.wa);
+        if (!savedWa || normalizeWa(savedWa) === '6282188476082') localStorage.setItem(KEYS.wa, DEFAULT_WA);
+      }
+
+      function sha256Fallback(ascii) {
+        function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+        const pow = Math.pow, maxW = pow(2, 32);
+        let res = '', words = [], i, j;
+        const bitLen = ascii.length * 8, hash = [], k = [], comp = {};
+        let pc = 0;
+        for (let c = 2; pc < 64; c++) {
+          if (!comp[c]) {
+            for (i = 0; i < 313; i += c) comp[i] = c;
+            hash[pc] = (pow(c, 0.5) * maxW) | 0;
+            k[pc++] = (pow(c, 1 / 3) * maxW) | 0;
+          }
+        }
+        ascii += '\x80';
+        while ((ascii.length % 64) - 56) ascii += '\x00';
+        for (i = 0; i < ascii.length; i++) {
+          j = ascii.charCodeAt(i);
+          if (j >> 8) return '';
+          words[i >> 2] |= j << (((3 - i) % 4) * 8);
+        }
+        words[words.length] = (bitLen / maxW) | 0;
+        words[words.length] = bitLen;
+        for (j = 0; j < words.length; ) {
+          const w = words.slice(j, (j += 16)), old = hash.slice(0);
+          for (i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+            const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] +
+              (w[i] = i < 16 ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+            const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash.unshift((t1 + t2) | 0); hash[4] = (hash[4] + t1) | 0; hash.pop();
+          }
+          for (i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+        }
+        for (i = 0; i < 8; i++) {
+          for (j = 3; j + 1; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            res += (b < 16 ? '0' : '') + b.toString(16);
+          }
+        }
+        return res;
+      }
+
+      async function sha256(text) {
+        if (window.crypto && window.crypto.subtle) {
+          try {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          } catch (e) {}
+        }
+        return sha256Fallback(text);
+      }
+
+      async function getAuth() {
+        const saved = getJson(KEYS.auth, null);
+        if (saved && saved.uHash && saved.pHash) return saved;
+        return { displayUser: 'admin_faqi', uHash: await sha256('admin_faqi'), pHash: await sha256('Faqi.15.03') };
+      }
+
+      function getSessionObj() {
+        try { return JSON.parse(sessionStorage.getItem(KEYS.session) || 'null'); }
+        catch (e) { return null; }
+      }
+      function isSessionValid() {
+        const obj = getSessionObj();
+        return !!(obj && obj.ok && (Date.now() - obj.last < IDLE_LIMIT_MS));
+      }
+
+      function startSessionCountdown() {
+        clearInterval(state.countdownInterval);
+        const update = () => {
+          const obj = getSessionObj();
+          if (!obj || !obj.ok) { $('sessionTimerDisplay').textContent = '00:00'; return; }
+          const remain = Math.max(0, IDLE_LIMIT_MS - (Date.now() - obj.last));
+          const mm = String(Math.floor(remain / 60000)).padStart(2, '0');
+          const ss = String(Math.floor((remain % 60000) / 1000)).padStart(2, '0');
+          $('sessionTimerDisplay').textContent = `${mm}:${ss}`;
+        };
+        update();
+        state.countdownInterval = setInterval(update, 1000);
+      }
+
+      function resetLoginFields() {
+        const u = $('loginUser');
+        const p = $('loginPass');
+        if (u) u.value = '';
+        if (p) p.value = '';
+      }
+
+      function touchSession() {
+        if (!isSessionValid()) return;
+        sessionStorage.setItem(KEYS.session, JSON.stringify({ ok: true, last: Date.now() }));
+        startSessionCountdown();
+        clearTimeout(state.idleTimer);
+        state.idleTimer = setTimeout(() => {
+          sessionStorage.removeItem(KEYS.session);
+          clearInterval(state.countdownInterval);
+          resetLoginFields();
+          closeModal('adminModal');
+          toast('Sesi admin berakhir otomatis (5 menit).');
+        }, IDLE_LIMIT_MS);
+      }
+
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) {
+        $(id).classList.remove('open');
+        if (id === 'adminModal') {
+          $(id).classList.remove('admin-ready');
+          clearInterval(state.countdownInterval);
+        }
+      }
+      function getAdminWaDisplay() { return localStorage.getItem(KEYS.wa) || DEFAULT_WA; }
+
+      function updateMedia() {
+        const bindImg = (imgId, fbId, key, fallbackSrc) => {
+          const custom = localStorage.getItem(key);
+          const img = $(imgId), fb = $(fbId);
+          if (!img || !fb) return;
+          img.style.display = 'block'; fb.style.display = 'none';
+          img.src = custom || fallbackSrc;
+          img.onerror = () => { img.style.display = 'none'; fb.style.display = 'block'; };
+        };
+        bindImg('qrisImg', 'qrisFallback', KEYS.qris, '48465.png');
+        bindImg('avatarImg', 'avatarFallback', KEYS.avatar, '49260.jpg');
+        bindImg('adminAvatarImg', 'adminAvatarFallback', KEYS.avatar, '49260.jpg');
+        bindImg('houseImg', 'houseFallback', KEYS.house, 'rumah.jpg');
+
+        const waDisplay = getAdminWaDisplay();
+        $('btnCopyAdminWa').textContent = '📋 ' + waDisplay;
+        $('setAdminWa').value = waDisplay;
+      }
+
+      function getTotal() {
+        if (state.mode === 'pulsa') {
+          const p = getSelectedPulsa();
+          return p ? getProductPrice('pulsa', p.id) : 0;
+        }
+        if (state.mode === 'token') {
+          const t = getSelectedToken();
+          return t ? getProductPrice('token', t.id) : 0;
+        }
+        const wp = getWifiPrices();
+        return state.qty2k * wp['2k'] + state.qty5k * wp['5k'];
+      }
+
+      function updatePulsaBadges() {
+        const opLabel = getActiveOperator();
+        const opText = opLabel && opLabel !== '-' ? opLabel : 'All Operator';
+        const meta = getOperatorMeta(opLabel);
+        $('opDetectedHint').innerHTML = `Operator terdeteksi: <strong>${escapeHtml(opLabel)}</strong>`;
+        document.querySelectorAll('#pulsaGrid .op-logo-box').forEach(el => {
+          el.textContent = meta.code;
+          el.style.background = meta.bg;
+        });
+        document.querySelectorAll('#pulsaGrid .p-op-name').forEach(el => { el.textContent = opText; });
+      }
+
+      function renderPulsaGrid() {
+        const grid = $('pulsaGrid');
+        const list = getPulsaList();
+        const opLabel = getActiveOperator();
+        const opText = opLabel && opLabel !== '-' ? opLabel : 'All Operator';
+        const meta = getOperatorMeta(opLabel);
+
+        if (!list.length) {
+          grid.innerHTML = '<div class="small-muted" style="grid-column:1/-1;text-align:center;padding:18px;">Belum ada produk pulsa tersedia.</div>';
+          return;
+        }
+        if (!list.some(p => p.id === state.selectedPulsaId)) state.selectedPulsaId = list[0].id;
+
+        grid.innerHTML = list.map(p => {
+          const price = getProductPrice('pulsa', p.id);
+          const stk = getProductStock('pulsa', p.id);
+          const isEmpty = stk <= 0;
+          return `
+            <button type="button" class="pulsa-card ${p.id === state.selectedPulsaId ? 'active' : ''} ${isEmpty ? 'out-of-stock' : ''}" data-pulsa-id="${escapeHtml(p.id)}">
+              <div class="pulsa-head-row">
+                <div class="op-logo-box" style="background:${meta.bg};">${escapeHtml(meta.code)}</div>
+                <div class="pulsa-meta">
+                  <div class="p-op-name">${escapeHtml(opText)}</div>
+                  <div class="p-days">${escapeHtml(p.days || '-')}</div>
+                </div>
+              </div>
+              <div>
+                <div class="p-nom">${escapeHtml(p.label)}</div>
+                <div class="p-price">${formatRp(price)}</div>
+                <div class="p-stock ${isEmpty ? 'empty' : ''}">${isEmpty ? 'Stok Habis' : 'Stok: ' + stk}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-pulsa-id]').forEach(btn => {
+          btn.addEventListener('click', () => { state.selectedPulsaId = btn.dataset.pulsaId; renderFront(); });
+        });
+      }
+
+      function renderTokenGrid() {
+        const grid = $('tokenGrid');
+        const list = getTokenList();
+        if (!list.length) {
+          grid.innerHTML = '<div class="small-muted" style="grid-column:1/-1;text-align:center;padding:18px;">Belum ada produk token listrik tersedia.</div>';
+          return;
+        }
+        if (!list.some(t => t.id === state.selectedTokenId)) state.selectedTokenId = list[0].id;
+
+        grid.innerHTML = list.map(t => {
+          const price = getProductPrice('token', t.id);
+          const stk = getProductStock('token', t.id);
+          const isEmpty = stk <= 0;
+          return `
+            <button type="button" class="pulsa-card token-card ${t.id === state.selectedTokenId ? 'active' : ''} ${isEmpty ? 'out-of-stock' : ''}" data-token-id="${escapeHtml(t.id)}">
+              <div class="pulsa-head-row">
+                <div class="pln-logo-box">⚡</div>
+                <div class="pulsa-meta">
+                  <div class="p-op-name">PLN</div>
+                  <div class="p-days">${escapeHtml(t.sub || 'Prabayar')}</div>
+                </div>
+              </div>
+              <div>
+                <div class="p-nom">${escapeHtml(t.label)}</div>
+                <div class="p-price">${formatRp(price)}</div>
+                <div class="p-stock ${isEmpty ? 'empty' : ''}">${isEmpty ? 'Stok Habis' : 'Stok: ' + stk}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-token-id]').forEach(btn => {
+          btn.addEventListener('click', () => { state.selectedTokenId = btn.dataset.tokenId; renderFront(); });
+        });
+      }
+
+      function renderFront() {
+        const isVoucher = state.mode === 'voucher';
+        const isPulsa = state.mode === 'pulsa';
+        const isToken = state.mode === 'token';
+
+        $('catVoucher').classList.toggle('active', isVoucher);
+        $('catPulsa').classList.toggle('active', isPulsa);
+        $('catToken').classList.toggle('active', isToken);
+        $('catToken').classList.toggle('token-tab', isToken);
+
+        $('sectionVoucher').style.display = isVoucher ? 'block' : 'none';
+        $('sectionPulsa').style.display = isPulsa ? 'block' : 'none';
+        $('sectionToken').style.display = isToken ? 'block' : 'none';
+
+        $('pulsaTargetField').style.display = isPulsa ? 'block' : 'none';
+        $('tokenTargetField').style.display = isToken ? 'block' : 'none';
+        $('btnCopyTargetToWa').style.display = isPulsa ? 'inline-block' : 'none';
+
+        if (isToken) {
+          $('waHintText').textContent = '20 digit kode token PLN akan dikirim ke nomor WA ini setelah diverifikasi admin.';
+        } else if (isPulsa) {
+          $('waHintText').textContent = 'Konfirmasi pengisian pulsa akan dikirim ke nomor WA ini setelah diverifikasi admin.';
+        } else {
+          $('waHintText').textContent = 'Kode voucher akan dikirim ke nomor ini setelah pembayaran diverifikasi admin.';
+        }
+
+        const wp = getWifiPrices();
+        $('frontPrice2k').textContent = formatRp(wp['2k']);
+        $('frontPrice5k').textContent = formatRp(wp['5k']);
+
+        const s2 = getJson(KEYS.stock2k, []), s5 = getJson(KEYS.stock5k, []);
+        $('stock2kCount').textContent = s2.length;
+        $('stock5kCount').textContent = s5.length;
+        $('qty2k').textContent = state.qty2k;
+        $('qty5k').textContent = state.qty5k;
+        $('pkg2kCard').classList.toggle('active', state.qty2k > 0);
+        $('pkg5kCard').classList.toggle('active', state.qty5k > 0);
+
+        $('opDetectedHint').innerHTML = `Operator terdeteksi: <strong>${escapeHtml(getActiveOperator())}</strong>`;
+        renderPulsaGrid();
+        renderTokenGrid();
+
+        const total = getTotal();
+        $('totalAmount').textContent = formatRp(total);
+        $('modalQrisTotal').textContent = formatRp(total);
+      }
+
+      function validateOrderInputs() {
+        const username = $('buyerUsername').value.trim();
+        const buyerWaRaw = $('buyerWa').value.trim();
+        const buyerWa = normalizeWa(buyerWaRaw);
+
+        if (!username) { toast('Isi Username terlebih dahulu.'); $('buyerUsername').focus(); return null; }
+
+        if (state.mode === 'pulsa') {
+          const targetRaw = $('pulsaTargetPhone').value.trim();
+          const targetNorm = normalizeWa(targetRaw);
+          if (!targetNorm || targetNorm.length < 10) { toast('Isi No. HP tujuan pulsa yang valid.'); $('pulsaTargetPhone').focus(); return null; }
+          if (!buyerWa || buyerWa.length < 10) { toast('Isi No. WhatsApp pembeli yang valid.'); $('buyerWa').focus(); return null; }
+          const prod = getSelectedPulsa();
+          if (!prod) { toast('Produk pulsa belum tersedia.'); return null; }
+          if (getProductStock('pulsa', prod.id) <= 0) { toast(`Stok ${prod.label} sedang habis!`); return null; }
+          return {
+            type: 'pulsa', productId: prod.id, username, buyerWaRaw, buyerWa,
+            targetPhone: targetRaw, operator: getActiveOperator(),
+            pulsaLabel: prod.label, total: getProductPrice('pulsa', prod.id)
+          };
+        }
+
+        if (state.mode === 'token') {
+          const meterRaw = $('plnMeterNumber').value.trim();
+          const meterDigits = meterRaw.replace(/\D/g, '');
+          const ownerName = $('plnOwnerName').value.trim();
+          if (!meterDigits || meterDigits.length < 10) { toast('Isi No. Meter / ID Pelanggan PLN yang valid.'); $('plnMeterNumber').focus(); return null; }
+          if (!buyerWa || buyerWa.length < 10) { toast('Isi No. WhatsApp pembeli yang valid.'); $('buyerWa').focus(); return null; }
+          const prod = getSelectedToken();
+          if (!prod) { toast('Produk token belum tersedia.'); return null; }
+          if (getProductStock('token', prod.id) <= 0) { toast(`Stok ${prod.label} sedang habis!`); return null; }
+          return {
+            type: 'token', productId: prod.id, username, buyerWaRaw, buyerWa,
+            meterNumber: meterDigits, ownerName: ownerName || '-',
+            tokenLabel: prod.label, total: getProductPrice('token', prod.id)
+          };
+        }
+
+        if (!buyerWa || buyerWa.length < 10) { toast('Isi No. WhatsApp pembeli yang valid.'); $('buyerWa').focus(); return null; }
+        if (state.qty2k === 0 && state.qty5k === 0) { toast('Pilih minimal 1 voucher (2K atau 5K).'); return null; }
+        const s2 = getJson(KEYS.stock2k, []), s5 = getJson(KEYS.stock5k, []);
+        if (state.qty2k > s2.length) { toast('Stok Voucher 2K tidak cukup.'); return null; }
+        if (state.qty5k > s5.length) { toast('Stok Voucher 5K tidak cukup.'); return null; }
+        return { type: 'voucher', username, buyerWaRaw, buyerWa, qty2k: state.qty2k, qty5k: state.qty5k, total: getTotal() };
+      }
+
+      function packLabel(order) {
+        if (order.type === 'pulsa') return `${order.pulsaLabel} (${order.operator || 'All Operator'}) ke ${order.targetPhone}`;
+        if (order.type === 'token') return `${order.tokenLabel} • Meteran: ${order.meterNumber} (${order.ownerName || '-'})`;
+        const parts = [];
+        if (order.qty2k > 0) parts.push(`Voucher 2K x ${order.qty2k}`);
+        if (order.qty5k > 0) parts.push(`Voucher 5K x ${order.qty5k}`);
+        return parts.join(', ');
+      }
+
+      function openWaAdmin(text) {
+        const waAdmin = normalizeWa(getAdminWaDisplay());
+        window.open(`https://wa.me/${waAdmin}?text=${encodeURIComponent(text)}`, '_blank');
+      }
+
+      function buildBuyerMessage(order) {
+        if (order.type === 'pulsa') {
+          return `Halo ${order.username}!\nPembayaran Anda di *FAQI CREATIVE* sudah *DIVERIFIKASI*.\n\nID Pesanan: ${order.id}\nProduk: ${order.pulsaLabel} (${order.operator || 'All Operator'})\nNo. Tujuan: ${order.targetPhone}\nTotal: ${formatRp(order.total)}\n\nStatus: *PULSA SUDAH DIPROSES / TERKIRIM*.\nTerima kasih sudah belanja!`;
+        }
+        if (order.type === 'token') {
+          const codeText = (order.tokenCode && order.tokenCode.trim()) ? order.tokenCode.trim() : '-';
+          return `Halo ${order.username}!\nPembayaran *Token Listrik PLN* Anda di *FAQI CREATIVE* sudah *DIVERIFIKASI*.\n\nID Pesanan: ${order.id}\nProduk: ${order.tokenLabel}\nNo. Meter / ID PLN: ${order.meterNumber}\nNama Meteran: ${order.ownerName || '-'}\nTotal: ${formatRp(order.total)}\n\n*Kode Token PLN Anda:*\n${codeText}\n\nTerima kasih sudah belanja!`;
+        }
+        return `Halo ${order.username}!\nPembayaran Anda di *FAQI CREATIVE - CMP Hotspot* sudah *DIVERIFIKASI*.\n\nID Pesanan: ${order.id}\nPaket: ${packLabel(order)}\nTotal: ${formatRp(order.total)}\n\n*Kode Voucher Anda:*\n${(order.codes || []).join('\n')}\n\nTerima kasih sudah belanja!`;
+      }
+
+      function updateAdminKpis() {
+        const orders = getJson(KEYS.orders, []);
+        const s2 = getJson(KEYS.stock2k, []), s5 = getJson(KEYS.stock5k, []);
+        const doneOrders = orders.filter(o => o.status === 'Selesai');
+        const waitOrders = orders.filter(o => o.status !== 'Selesai');
+        const revenue = doneOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+        const totalStock = s2.length + s5.length;
+
+        $('kpiWait').textContent = waitOrders.length;
+        $('kpiDone').textContent = doneOrders.length;
+        $('kpiStock').textContent = totalStock;
+        $('kpiRevenue').textContent = formatRp(revenue);
+
+        const isLow = totalStock <= 3 || s2.length <= 3 || s5.length <= 3;
+        $('kpiStockBox').classList.toggle('low-stock', isLow);
+        $('kpiStockIco').textContent = isLow ? '⚠️' : '📦';
+        $('kpiStockSub').textContent = isLow ? 'Stok menipis!' : `2K:${s2.length} • 5K:${s5.length}`;
+
+        $('badgeStock2k').textContent = s2.length + ' kode';
+        $('badgeStock5k').textContent = s5.length + ' kode';
+        const pct2 = Math.min(100, Math.round((s2.length / 20) * 100));
+        const pct5 = Math.min(100, Math.round((s5.length / 20) * 100));
+        $('barStock2k').style.width = (s2.length ? Math.max(8, pct2) : 0) + '%';
+        $('barStock5k').style.width = (s5.length ? Math.max(8, pct5) : 0) + '%';
+        $('barStock2k').classList.toggle('low', s2.length <= 3);
+        $('barStock5k').classList.toggle('low', s5.length <= 3);
+      }
+
+      function renderOrders() {
+        updateAdminKpis();
+        const list = $('ordersList');
+        const allOrders = getJson(KEYS.orders, []);
+        const q = (state.orderQuery || '').trim().toLowerCase();
+
+        const orders = allOrders.filter(o => {
+          if (state.orderFilter === 'wait' && o.status === 'Selesai') return false;
+          if (state.orderFilter === 'done' && o.status !== 'Selesai') return false;
+          if (state.orderFilter === 'voucher' && o.type !== 'voucher' && o.type) return false;
+          if (state.orderFilter === 'pulsa' && o.type !== 'pulsa') return false;
+          if (state.orderFilter === 'token' && o.type !== 'token') return false;
+          if (q) {
+            const hay = `${o.id} ${o.username} ${o.buyerWaRaw || ''} ${o.buyerWa || ''} ${o.targetPhone || ''} ${o.meterNumber || ''} ${o.ownerName || ''} ${o.operator || ''} ${o.pulsaLabel || ''} ${o.tokenLabel || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!orders.length) {
+          list.innerHTML = '<div class="small-muted" style="text-align:center;padding:24px 12px;background:rgba(12,6,28,0.6);border-radius:14px;border:1px dashed rgba(192,132,252,0.28);">Belum ada pesanan yang cocok dengan filter / pencarian.</div>';
+          return;
+        }
+
+        list.innerHTML = orders.map(o => {
+          const isDone = o.status === 'Selesai';
+          const isPulsa = o.type === 'pulsa';
+          const isToken = o.type === 'token';
+          const typeLabel = isToken ? 'TOKEN PLN' : (isPulsa ? 'PULSA' : 'WIFI');
+          const typeCls = isToken ? 'token' : (isPulsa ? 'pulsa' : '');
+          const codesHtml = (!isPulsa && !isToken && o.codes && o.codes.length)
+            ? `<div class="order-codes">${o.codes.map(escapeHtml).join('<br>')}</div>`
+            : (isToken && o.tokenCode ? `<div class="order-codes">Token: ${escapeHtml(o.tokenCode)}</div>` : '');
+          const primaryBtn = isDone
+            ? `<button type="button" class="btn btn-wa btn-sm" data-resend="${escapeHtml(o.id)}">💬 Kirim Ulang WA</button>`
+            : `<button type="button" class="btn ${isToken ? 'btn-warn' : 'btn-primary'} btn-sm" data-verify="${escapeHtml(o.id)}">${isToken ? '⚡ Verifikasi Token' : (isPulsa ? '✅ Verifikasi Pulsa' : '✅ Verifikasi &amp; Kirim')}</button>`;
+
+          return `
+            <div class="order-card ${isDone ? 'done' : ''}">
+              <div class="order-top">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <strong>${escapeHtml(o.id)}</strong>
+                  <span class="type-badge ${typeCls}">${typeLabel}</span>
+                </div>
+                <span class="status-badge ${isDone ? 'status-done' : 'status-wait'}">${escapeHtml(o.status)}</span>
+              </div>
+              <div class="order-meta">
+                Pembeli: <strong>${escapeHtml(o.username)}</strong><br>
+                WA Pembeli: <strong>${escapeHtml(o.buyerWaRaw || o.buyerWa || '-')}</strong><br>
+                Pesanan: ${escapeHtml(packLabel(o))}<br>
+                Total: <strong style="color:#f9a8d4;">${formatRp(o.total)}</strong> • ${escapeHtml(o.method)}<br>
+                Waktu: ${escapeHtml(o.createdAt)}
+              </div>
+              ${codesHtml}
+              <div class="order-actions-grid">
+                ${primaryBtn}
+                <button type="button" class="btn btn-cyan btn-sm" data-copy-order="${escapeHtml(o.id)}" title="Salin ringkasan">📋</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" data-del-order="${escapeHtml(o.id)}" title="Hapus pesanan">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function copyOrderSummary(orderId) {
+        touchSession();
+        const o = getJson(KEYS.orders, []).find(x => x.id === orderId);
+        if (!o) return;
+        const lines = [
+          `ID: ${o.id}`,
+          `Nama: ${o.username}`,
+          `WA: ${o.buyerWaRaw || o.buyerWa || '-'}`,
+          `Pesanan: ${packLabel(o)}`,
+          `Total: ${formatRp(o.total)}`,
+          `Status: ${o.status}`
+        ];
+        if (o.codes && o.codes.length) lines.push(`Kode: ${o.codes.join(', ')}`);
+        if (o.tokenCode) lines.push(`Token PLN: ${o.tokenCode}`);
+        copyText(lines.join('\n'), 'Ringkasan pesanan disalin!');
+      }
+
+      function deleteOrder(orderId) {
+        touchSession();
+        if (!confirm(`Hapus pesanan ${orderId} dari riwayat?`)) return;
+        setJson(KEYS.orders, getJson(KEYS.orders, []).filter(o => o.id !== orderId));
+        renderOrders();
+        toast(`Pesanan ${orderId} dihapus.`);
+      }
+
+      function verifyOrder(orderId) {
+        if (!isSessionValid()) { closeModal('adminModal'); openModal('loginModal'); return; }
+        touchSession();
+        const orders = getJson(KEYS.orders, []);
+        const order = orders.find(o => o.id === orderId);
+        if (!order || order.status === 'Selesai') return;
+
+        if (order.type === 'token') {
+          const inputToken = prompt(`Masukkan 20 digit Kode Token PLN untuk ${order.meterNumber} (${order.tokenLabel}):`, '');
+          if (inputToken === null) return;
+          if (!inputToken.trim()) { toast('Kode token tidak boleh kosong.'); return; }
+          order.tokenCode = inputToken.trim();
+          copyText(order.tokenCode, 'Kode token disalin!');
+          if (order.productId) {
+            const st = getStockMap('token');
+            st[order.productId] = Math.max(0, (parseInt(st[order.productId] != null ? st[order.productId] : 10, 10) || 0) - 1);
+            setJson(KEYS.stockToken, st);
+          }
+        } else if (order.type === 'pulsa') {
+          if (order.productId) {
+            const sp = getStockMap('pulsa');
+            sp[order.productId] = Math.max(0, (parseInt(sp[order.productId] != null ? sp[order.productId] : 10, 10) || 0) - 1);
+            setJson(KEYS.stockPulsa, sp);
+          }
+        } else {
+          const s2 = getJson(KEYS.stock2k, []), s5 = getJson(KEYS.stock5k, []);
+          if ((order.qty2k || 0) > s2.length) { toast('Stok Voucher 2K tidak cukup!'); return; }
+          if ((order.qty5k || 0) > s5.length) { toast('Stok Voucher 5K tidak cukup!'); return; }
+          const assigned = [];
+          if (order.qty2k > 0) assigned.push(...s2.splice(0, order.qty2k));
+          if (order.qty5k > 0) assigned.push(...s5.splice(0, order.qty5k));
+          setJson(KEYS.stock2k, s2); setJson(KEYS.stock5k, s5);
+          order.codes = assigned;
+          copyText(assigned.join('\n'), 'Kode disalin otomatis!');
+        }
+
+        order.status = 'Selesai';
+        setJson(KEYS.orders, orders);
+        renderFront(); renderOrders(); renderStock();
+
+        const targetWa = normalizeWa(order.buyerWa);
+        if (targetWa && targetWa.length >= 10) {
+          window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(buildBuyerMessage(order))}`, '_blank');
+          toast('Diverifikasi! Membuka WA pembeli.');
+        } else {
+          toast('No. WA pembeli tidak valid.');
+        }
+      }
+
+      function resendOrderWa(orderId) {
+        touchSession();
+        const order = getJson(KEYS.orders, []).find(o => o.id === orderId);
+        if (!order) return;
+        const targetWa = normalizeWa(order.buyerWa);
+        if (!targetWa || targetWa.length < 10) { toast('No. WA pembeli tidak tersedia.'); return; }
+        window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(buildBuyerMessage(order))}`, '_blank');
+      }
+
+      function renderStockList(containerId, key) {
+        const el = $(containerId);
+        const items = getJson(key, []);
+        if (!items.length) {
+          el.innerHTML = '<div class="small-muted" style="text-align:center;padding:8px;">Stok kosong</div>';
+          return;
+        }
+        el.innerHTML = items.map((code, idx) => `
+          <div class="stock-item">
+            <span class="stock-code">${escapeHtml(code)}</span>
+            <div class="stock-actions">
+              <button type="button" class="stock-act-btn edit" data-wifi-edit-key="${key}" data-wifi-idx="${idx}" title="Edit kode">✏️</button>
+              <button type="button" class="stock-act-btn del" data-wifi-del-key="${key}" data-wifi-idx="${idx}" title="Hapus kode">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderManageProdList(containerId, kind) {
+        const el = $(containerId);
+        const list = kind === 'pulsa' ? getPulsaList() : getTokenList();
+        if (!list.length) {
+          el.innerHTML = '<div class="small-muted" style="text-align:center;padding:10px;">Belum ada produk.</div>';
+          return;
+        }
+        el.innerHTML = list.map(p => {
+          const price = getProductPrice(kind, p.id);
+          const stk = getProductStock(kind, p.id);
+          const sub = kind === 'pulsa' ? (p.days || '-') : (p.sub || 'PLN Prabayar');
+          return `
+            <div class="prod-manage-row">
+              <div class="prod-manage-info">
+                <div class="prod-manage-name">${escapeHtml(p.label)}</div>
+                <div class="prod-manage-sub">${formatRp(price)} • ${escapeHtml(sub)}</div>
+              </div>
+              <div class="prod-manage-controls">
+                <button type="button" class="stk-mini-btn" data-stk-dec="${kind}:${escapeHtml(p.id)}">−</button>
+                <input type="number" min="0" class="stk-mini-input" data-stk-input="${kind}:${escapeHtml(p.id)}" value="${stk}" />
+                <button type="button" class="stk-mini-btn" data-stk-inc="${kind}:${escapeHtml(p.id)}">+</button>
+                <button type="button" class="stock-act-btn edit" data-edit-prod="${kind}:${escapeHtml(p.id)}" title="Edit produk">✏️</button>
+                <button type="button" class="stock-act-btn del" data-del-prod="${kind}:${escapeHtml(p.id)}" title="Hapus produk">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderStock() {
+        updateAdminKpis();
+        renderStockList('listStock2k', KEYS.stock2k);
+        renderStockList('listStock5k', KEYS.stock5k);
+        renderManageProdList('listManagePulsa', 'pulsa');
+        renderManageProdList('listManageToken', 'token');
+      }
+
+      function renderPriceEditors() {
+        const wp = getWifiPrices();
+        $('editPrice2k').value = wp['2k'];
+        $('editPrice5k').value = wp['5k'];
+
+        $('priceListPulsa').innerHTML = getPulsaList().map(p => `
+          <div class="price-edit-row">
+            <div class="price-edit-info">
+              <div class="price-edit-name">${escapeHtml(p.label)}</div>
+              <div class="price-edit-sub">${escapeHtml(p.days || '-')}</div>
+            </div>
+            <div class="price-input-box"><span>Rp</span><input type="number" min="0" data-price-pulsa="${escapeHtml(p.id)}" value="${getProductPrice('pulsa', p.id)}" /></div>
+          </div>
+        `).join('');
+
+        $('priceListToken').innerHTML = getTokenList().map(t => `
+          <div class="price-edit-row">
+            <div class="price-edit-info">
+              <div class="price-edit-name">${escapeHtml(t.label)}</div>
+              <div class="price-edit-sub">${escapeHtml(t.sub || 'PLN Prabayar')}</div>
+            </div>
+            <div class="price-input-box"><span>Rp</span><input type="number" min="0" data-price-token="${escapeHtml(t.id)}" value="${getProductPrice('token', t.id)}" /></div>
+          </div>
+        `).join('');
+      }
+
+      function openAdminPanel(displayUser) {
+        $('adminDisplayUser').textContent = displayUser || 'admin_faqi';
+        updateMedia();
+        renderOrders();
+        renderStock();
+        renderPriceEditors();
+        openModal('adminModal');
+        requestAnimationFrame(() => $('adminModal').classList.add('admin-ready'));
+        touchSession();
+      }
+
+      function playAdminWelcomeTransition(displayUser) {
+        const overlay = $('adminWelcome');
+        const bar = $('welcomeProgressBar');
+        bar.style.animation = 'none';
+        void bar.offsetWidth;
+        bar.style.animation = '';
+        overlay.classList.remove('hide');
+
+        typeOnce('welcomeTypedTitle', `Akses Diterima • ${displayUser}`, 42);
+        typeOnce('welcomeTypedSub', 'Memuat CMP Hotspot Command Center...', 30);
+
+        setTimeout(() => {
+          overlay.classList.add('hide');
+          openAdminPanel(displayUser);
+          toast(`Selamat datang kembali, ${displayUser}!`);
+        }, 1350);
+      }
+
+      // ================= CENTRAL EVENT DELEGATION FOR ADMIN MODAL =================
+      $('adminModal').addEventListener('click', (e) => {
+        const t = e.target;
+
+        // 1. Order actions
+        const verifyBtn = t.closest('[data-verify]');
+        if (verifyBtn) { verifyOrder(verifyBtn.dataset.verify); return; }
+        const resendBtn = t.closest('[data-resend]');
+        if (resendBtn) { resendOrderWa(resendBtn.dataset.resend); return; }
+        const copyOrderBtn = t.closest('[data-copy-order]');
+        if (copyOrderBtn) { copyOrderSummary(copyOrderBtn.dataset.copyOrder); return; }
+        const delOrderBtn = t.closest('[data-del-order]');
+        if (delOrderBtn) { deleteOrder(delOrderBtn.dataset.delOrder); return; }
+
+        // 2. WiFi code edit & delete
+        const wifiEdit = t.closest('[data-wifi-edit-key]');
+        if (wifiEdit) {
+          touchSession();
+          const key = wifiEdit.dataset.wifiEditKey;
+          const idx = parseInt(wifiEdit.dataset.wifiIdx, 10);
+          const list = getJson(key, []);
+          const updated = prompt('Edit kode voucher:', list[idx]);
+          if (updated === null) return;
+          const clean = updated.trim();
+          if (!clean) { toast('Kode tidak boleh kosong.'); return; }
+          list[idx] = clean;
+          setJson(key, list);
+          renderStock(); renderFront();
+          toast('Kode voucher berhasil diubah.');
+          return;
+        }
+        const wifiDel = t.closest('[data-wifi-del-key]');
+        if (wifiDel) {
+          touchSession();
+          const key = wifiDel.dataset.wifiDelKey;
+          const idx = parseInt(wifiDel.dataset.wifiIdx, 10);
+          const list = getJson(key, []);
+          if (!confirm(`Hapus kode "${list[idx]}"?`)) return;
+          list.splice(idx, 1);
+          setJson(key, list);
+          renderStock(); renderFront();
+          toast('Kode voucher dihapus.');
+          return;
+        }
+
+        // 3. Stock minus / plus
+        const decBtn = t.closest('[data-stk-dec]');
+        if (decBtn) {
+          const inp = $('adminModal').querySelector(`[data-stk-input="${decBtn.dataset.stkDec}"]`);
+          if (inp) inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) - 1);
+          return;
+        }
+        const incBtn = t.closest('[data-stk-inc]');
+        if (incBtn) {
+          const inp = $('adminModal').querySelector(`[data-stk-input="${incBtn.dataset.stkInc}"]`);
+          if (inp) inp.value = (parseInt(inp.value, 10) || 0) + 1;
+          return;
+        }
+
+        // 4. Edit Pulsa / Token Product (Label, Sub/Days, Price)
+        const editProd = t.closest('[data-edit-prod]');
+        if (editProd) {
+          touchSession();
+          const [kind, id] = editProd.dataset.editProd.split(':');
+          const list = kind === 'pulsa' ? getPulsaList() : getTokenList();
+          const item = list.find(x => x.id === id);
+          if (!item) return;
+
+          const newLabel = prompt(`Edit nama produk (${kind === 'pulsa' ? 'Pulsa' : 'Token PLN'}):`, item.label);
+          if (newLabel === null) return;
+          const cleanLabel = newLabel.trim();
+          if (!cleanLabel) { toast('Nama produk tidak boleh kosong.'); return; }
+
+          const currentPrice = getProductPrice(kind, id);
+          const newPriceStr = prompt(`Edit harga jual (Rp) untuk "${cleanLabel}":`, String(currentPrice));
+          if (newPriceStr === null) return;
+          const newPrice = Math.max(0, parseInt(newPriceStr.replace(/\D/g, ''), 10) || 0);
+
+          const priceKey = kind === 'pulsa' ? KEYS.pricesPulsa : KEYS.pricesToken;
+          const priceMap = getJson(priceKey, {});
+          priceMap[id] = newPrice;
+          setJson(priceKey, priceMap);
+
+          if (item.isCustom) {
+            const cKey = kind === 'pulsa' ? KEYS.customPulsa : KEYS.customToken;
+            const cList = getJson(cKey, []);
+            const target = cList.find(x => x.id === id);
+            if (target) { target.label = cleanLabel; target.price = newPrice; setJson(cKey, cList); }
+          } else {
+            const hKey = kind === 'pulsa' ? KEYS.hiddenPulsa : KEYS.hiddenToken;
+            const cKey = kind === 'pulsa' ? KEYS.customPulsa : KEYS.customToken;
+            const hidden = getJson(hKey, []);
+            if (!hidden.includes(id)) { hidden.push(id); setJson(hKey, hidden); }
+            const cList = getJson(cKey, []);
+            cList.push(kind === 'pulsa'
+              ? { id, label: cleanLabel, days: item.days || '-', price: newPrice }
+              : { id, label: cleanLabel, sub: item.sub || 'PLN Prabayar', price: newPrice });
+            setJson(cKey, cList);
+          }
+
+          renderStock(); renderPriceEditors(); renderFront();
+          toast(`"${cleanLabel}" berhasil diperbarui & diurutkan!`);
+          return;
+        }
+
+        // 5. Delete Pulsa / Token Product
+        const delProd = t.closest('[data-del-prod]');
+        if (delProd) {
+          touchSession();
+          const [kind, id] = delProd.dataset.delProd.split(':');
+          const list = kind === 'pulsa' ? getPulsaList() : getTokenList();
+          const item = list.find(x => x.id === id);
+          if (!item) return;
+          if (!confirm(`Hapus produk "${item.label}" dari daftar?`)) return;
+
+          if (item.isCustom) {
+            const cKey = kind === 'pulsa' ? KEYS.customPulsa : KEYS.customToken;
+            setJson(cKey, getJson(cKey, []).filter(x => x.id !== id));
+          } else {
+            const hKey = kind === 'pulsa' ? KEYS.hiddenPulsa : KEYS.hiddenToken;
+            const hidden = getJson(hKey, []);
+            if (!hidden.includes(id)) { hidden.push(id); setJson(hKey, hidden); }
+          }
+          renderStock(); renderPriceEditors(); renderFront();
+          toast(`"${item.label}" dihapus.`);
+          return;
+        }
+      });
+
+      // ================= FRONTEND EVENTS =================
+      $('catVoucher').addEventListener('click', () => { state.mode = 'voucher'; renderFront(); });
+      $('catPulsa').addEventListener('click', () => { state.mode = 'pulsa'; renderFront(); });
+      $('catToken').addEventListener('click', () => { state.mode = 'token'; renderFront(); });
+
+      $('pulsaTargetPhone').addEventListener('input', updatePulsaBadges);
+      $('btnCopyTargetToWa').addEventListener('click', () => {
+        const v = $('pulsaTargetPhone').value.trim();
+        if (!v) { toast('Isi No. HP tujuan dulu.'); return; }
+        $('buyerWa').value = v; toast('Nomor disalin ke WA pembeli.');
+      });
+
+      document.querySelectorAll('.op-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.op-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active'); state.selectedOp = pill.dataset.op; updatePulsaBadges();
+        });
+      });
+
+      document.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pack = btn.dataset.pack, delta = parseInt(btn.dataset.delta, 10);
+          if (pack === '2k') state.qty2k = Math.max(0, state.qty2k + delta);
+          if (pack === '5k') state.qty5k = Math.max(0, state.qty5k + delta);
+          renderFront();
+        });
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) closeModal(bg.id); }));
+      document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = $(btn.dataset.togglePw);
+          if (!input) return;
+          input.type = input.type === 'password' ? 'text' : 'password';
+          btn.textContent = input.type === 'password' ? '👁' : '🙈';
+        });
+      });
+
+      $('btnPayQris').addEventListener('click', () => {
+        const data = validateOrderInputs(); if (!data) return;
+        updateMedia(); $('modalQrisTotal').textContent = formatRp(data.total); openModal('qrisModal');
+      });
+
+      $('btnSaveQris').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = localStorage.getItem(KEYS.qris) || '48465.png';
+        a.download = 'QRIS-Faqi-Creative.png';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast('Menyimpan QRIS ke galeri...');
+      });
+
+      $('btnCopyNmid').addEventListener('click', () => copyText(NMID_VALUE, 'NMID disalin!'));
+      $('btnCopyAdminWa').addEventListener('click', () => copyText(getAdminWaDisplay(), 'Nomor WA disalin!'));
+
+      $('btnSendProof').addEventListener('click', () => {
+        const data = validateOrderInputs(); if (!data) return;
+        const prefix = data.type === 'token' ? 'TK-' : (data.type === 'pulsa' ? 'PL-' : 'FC-');
+        const orderId = prefix + Date.now().toString().slice(-6);
+        const newOrder = Object.assign({ id: orderId, method: 'QRIS', status: 'Menunggu Verifikasi', codes: [], tokenCode: '', createdAt: new Date().toLocaleString('id-ID') }, data);
+        const orders = getJson(KEYS.orders, []); orders.unshift(newOrder); setJson(KEYS.orders, orders);
+        const title = data.type === 'token' ? 'Token Listrik PLN' : (data.type === 'pulsa' ? 'Pulsa All Operator' : 'Voucher CMP Hotspot');
+        const msg = `Halo Admin Faqi Creative!\nSaya sudah bayar *QRIS* untuk *${title}*:\n\nID Pesanan: ${orderId}\nPembeli: ${data.username}\nNo. WA Pembeli: ${data.buyerWaRaw}\nPesanan: ${packLabel(newOrder)}\nTotal: ${formatRp(data.total)}\n\nBerikut saya lampirkan bukti pembayarannya. Mohon diverifikasi ya.`;
+        closeModal('qrisModal'); openWaAdmin(msg);
+        toast('Pesanan disimpan. Silakan kirim bukti bayar di WA.');
+      });
+
+      $('btnChatDebt').addEventListener('click', () => {
+        const username = $('buyerUsername').value.trim() || '-', buyerWaRaw = $('buyerWa').value.trim() || '-';
+        let detail = 'Belum dipilih';
+        if (state.mode === 'pulsa') {
+          const prod = getSelectedPulsa();
+          if (prod) detail = `${prod.label} (${getActiveOperator()}) ke ${$('pulsaTargetPhone').value.trim() || '-'}`;
+        } else if (state.mode === 'token') {
+          const prod = getSelectedToken();
+          if (prod) detail = `${prod.label} • No. Meter: ${$('plnMeterNumber').value.trim() || '-'}`;
+        } else {
+          const parts = [];
+          if (state.qty2k > 0) parts.push(`Voucher 2K x ${state.qty2k}`);
+          if (state.qty5k > 0) parts.push(`Voucher 5K x ${state.qty5k}`);
+          if (parts.length) detail = parts.join(', ');
+        }
+        openWaAdmin(`Halo Admin Faqi Creative!\nSaya mau pesan / hutang:\nNama: ${username}\nNo. WA: ${buyerWaRaw}\nPesanan: ${detail}\nTotal: ${formatRp(getTotal())}`);
+      });
+
+      $('fabWa').addEventListener('click', () => openWaAdmin('Halo Admin Faqi Creative, saya mau tanya voucher WiFi / Pulsa / Token PLN.'));
+      $('footerWaLink').addEventListener('click', e => { e.preventDefault(); openWaAdmin('Halo Admin Faqi Creative, saya butuh bantuan.'); });
+
+      // Admin login & logout
+      $('btnOpenAdmin').addEventListener('click', async () => {
+        if (isSessionValid()) openAdminPanel((await getAuth()).displayUser);
+        else {
+          $('loginErr').classList.remove('show');
+          resetLoginFields();
+          openModal('loginModal');
+        }
+      });
+
+      $('btnDoLogin').addEventListener('click', async () => {
+        const errEl = $('loginErr'); errEl.classList.remove('show');
+        const lock = getJson(KEYS.lock, { fails: 0, until: 0 });
+        if (lock.until && Date.now() < lock.until) {
+          errEl.textContent = `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((lock.until - Date.now()) / 1000)} detik.`;
+          errEl.classList.add('show'); return;
+        }
+        const u = $('loginUser').value.trim(), p = $('loginPass').value, auth = await getAuth();
+        if (await sha256(u) === auth.uHash && await sha256(p) === auth.pHash) {
+          localStorage.removeItem(KEYS.lock);
+          sessionStorage.setItem(KEYS.session, JSON.stringify({ ok: true, last: Date.now() }));
+          resetLoginFields();
+          closeModal('loginModal');
+          playAdminWelcomeTransition(auth.displayUser);
+        } else {
+          const fails = (lock.fails || 0) + 1;
+          if (fails >= MAX_FAILS) { setJson(KEYS.lock, { fails: 0, until: Date.now() + LOCK_MS }); errEl.textContent = 'Terlalu banyak percobaan gagal. Akun dikunci 60 detik.'; }
+          else { setJson(KEYS.lock, { fails, until: 0 }); errEl.textContent = `Username atau password salah. Sisa percobaan: ${MAX_FAILS - fails}.`; }
+          errEl.classList.add('show');
+        }
+      });
+
+      $('btnRefreshAdmin').addEventListener('click', () => {
+        touchSession(); renderOrders(); renderStock(); renderPriceEditors(); renderFront(); toast('Dashboard diperbarui.');
+      });
+
+      $('btnLogout').addEventListener('click', () => {
+        sessionStorage.removeItem(KEYS.session);
+        clearTimeout(state.idleTimer);
+        clearInterval(state.countdownInterval);
+        resetLoginFields();
+        closeModal('adminModal');
+        toast('Berhasil logout.');
+      });
+
+      $('orderSearchInput').addEventListener('input', e => {
+        state.orderQuery = e.target.value || '';
+        renderOrders();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active'); $('tab-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'prices') renderPriceEditors();
+          if (btn.dataset.tab === 'stock') renderStock();
+          touchSession();
+        });
+      });
+
+      document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.sub-tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active'); $('subtab-' + btn.dataset.subtab).classList.add('active');
+          touchSession();
+        });
+      });
+
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active'); state.orderFilter = chip.dataset.filter; renderOrders(); touchSession();
+        });
+      });
+
+      // WiFi stock add/clear
+      function addStock(key, inputId) {
+        touchSession();
+        const lines = $(inputId).value.split('\n').map(s => s.trim()).filter(Boolean);
+        if (!lines.length) { toast('Masukkan minimal 1 kode voucher.'); return; }
+        setJson(key, getJson(key, []).concat(lines));
+        $(inputId).value = ''; renderStock(); renderFront(); toast(`${lines.length} kode ditambahkan.`);
+      }
+      $('btnAddStock2k').addEventListener('click', () => addStock(KEYS.stock2k, 'inputStock2k'));
+      $('btnAddStock5k').addEventListener('click', () => addStock(KEYS.stock5k, 'inputStock5k'));
+      $('btnClearStock2k').addEventListener('click', () => {
+        touchSession();
+        if (!confirm('Kosongkan semua stok Voucher 2K?')) return;
+        setJson(KEYS.stock2k, []); renderStock(); renderFront(); toast('Stok 2K dikosongkan.');
+      });
+      $('btnClearStock5k').addEventListener('click', () => {
+        touchSession();
+        if (!confirm('Kosongkan semua stok Voucher 5K?')) return;
+        setJson(KEYS.stock5k, []); renderStock(); renderFront(); toast('Stok 5K dikosongkan.');
+      });
+
+      // Add custom Pulsa / Token
+      $('btnAddCustomPulsa').addEventListener('click', () => {
+        touchSession();
+        const label = $('addPulsaLabel').value.trim();
+        const days = $('addPulsaDays').value.trim() || '-';
+        const price = Math.max(0, parseInt($('addPulsaPrice').value, 10) || 0);
+        const stock = Math.max(0, parseInt($('addPulsaStock').value, 10) || 0);
+        if (!label) { toast('Isi nama pulsa (cth: Pulsa 7rb).'); return; }
+        if (price <= 0) { toast('Isi harga yang valid.'); return; }
+        const id = 'cp_' + Date.now();
+        const list = getJson(KEYS.customPulsa, []);
+        list.push({ id, label, days, price });
+        setJson(KEYS.customPulsa, list);
+        const sp = getStockMap('pulsa'); sp[id] = stock; setJson(KEYS.stockPulsa, sp);
+        $('addPulsaLabel').value = ''; $('addPulsaDays').value = ''; $('addPulsaPrice').value = ''; $('addPulsaStock').value = '';
+        renderStock(); renderPriceEditors(); renderFront();
+        toast(`"${label}" ditambahkan & otomatis diurutkan!`);
+      });
+
+      $('btnAddCustomToken').addEventListener('click', () => {
+        touchSession();
+        const label = $('addTokenLabel').value.trim();
+        const sub = $('addTokenSub').value.trim() || 'PLN Prabayar';
+        const price = Math.max(0, parseInt($('addTokenPrice').value, 10) || 0);
+        const stock = Math.max(0, parseInt($('addTokenStock').value, 10) || 0);
+        if (!label) { toast('Isi nama token (cth: Token 30rb).'); return; }
+        if (price <= 0) { toast('Isi harga yang valid.'); return; }
+        const id = 'ct_' + Date.now();
+        const list = getJson(KEYS.customToken, []);
+        list.push({ id, label, sub, price });
+        setJson(KEYS.customToken, list);
+        const st = getStockMap('token'); st[id] = stock; setJson(KEYS.stockToken, st);
+        $('addTokenLabel').value = ''; $('addTokenSub').value = ''; $('addTokenPrice').value = ''; $('addTokenStock').value = '';
+        renderStock(); renderPriceEditors(); renderFront();
+        toast(`"${label}" ditambahkan & otomatis diurutkan!`);
+      });
+
+      // Bulk add & save stock
+      $('btnPlus10Pulsa').addEventListener('click', () => {
+        touchSession();
+        document.querySelectorAll('[data-stk-input^="pulsa:"]').forEach(inp => { inp.value = (parseInt(inp.value, 10) || 0) + 10; });
+        toast('Tekan Simpan untuk menerapkan +10.');
+      });
+      $('btnPlus5Token').addEventListener('click', () => {
+        touchSession();
+        document.querySelectorAll('[data-stk-input^="token:"]').forEach(inp => { inp.value = (parseInt(inp.value, 10) || 0) + 5; });
+        toast('Tekan Simpan untuk menerapkan +5.');
+      });
+      $('btnSavePulsaStock').addEventListener('click', () => {
+        touchSession();
+        const map = getStockMap('pulsa');
+        document.querySelectorAll('[data-stk-input^="pulsa:"]').forEach(inp => {
+          const id = inp.dataset.stkInput.split(':')[1];
+          map[id] = Math.max(0, parseInt(inp.value, 10) || 0);
+        });
+        setJson(KEYS.stockPulsa, map); renderFront(); toast('Stok Pulsa disimpan!');
+      });
+      $('btnSaveTokenStock').addEventListener('click', () => {
+        touchSession();
+        const map = getStockMap('token');
+        document.querySelectorAll('[data-stk-input^="token:"]').forEach(inp => {
+          const id = inp.dataset.stkInput.split(':')[1];
+          map[id] = Math.max(0, parseInt(inp.value, 10) || 0);
+        });
+        setJson(KEYS.stockToken, map); renderFront(); toast('Stok Token PLN disimpan!');
+      });
+
+      // Save & reset prices
+      $('btnSaveWifiPrices').addEventListener('click', () => {
+        touchSession();
+        const p2 = Math.max(0, parseInt($('editPrice2k').value, 10) || 0);
+        const p5 = Math.max(0, parseInt($('editPrice5k').value, 10) || 0);
+        setJson(KEYS.pricesWifi, { '2k': p2, '5k': p5 });
+        renderFront(); toast('Harga WiFi diperbarui!');
+      });
+      $('btnSavePulsaPrices').addEventListener('click', () => {
+        touchSession();
+        const map = getJson(KEYS.pricesPulsa, {});
+        document.querySelectorAll('[data-price-pulsa]').forEach(inp => {
+          map[inp.dataset.pricePulsa] = Math.max(0, parseInt(inp.value, 10) || 0);
+        });
+        setJson(KEYS.pricesPulsa, map);
+        renderStock(); renderPriceEditors(); renderFront(); toast('Harga Pulsa disimpan & diurutkan!');
+      });
+      $('btnSaveTokenPrices').addEventListener('click', () => {
+        touchSession();
+        const map = getJson(KEYS.pricesToken, {});
+        document.querySelectorAll('[data-price-token]').forEach(inp => {
+          map[inp.dataset.priceToken] = Math.max(0, parseInt(inp.value, 10) || 0);
+        });
+        setJson(KEYS.pricesToken, map);
+        renderStock(); renderPriceEditors(); renderFront(); toast('Harga Token PLN disimpan & diurutkan!');
+      });
+      $('btnResetPulsaPrices').addEventListener('click', () => {
+        touchSession();
+        if (!confirm('Reset semua harga Pulsa ke default?')) return;
+        localStorage.removeItem(KEYS.pricesPulsa);
+        renderPriceEditors(); renderStock(); renderFront(); toast('Harga Pulsa direset.');
+      });
+      $('btnResetTokenPrices').addEventListener('click', () => {
+        touchSession();
+        if (!confirm('Reset semua harga Token PLN ke default?')) return;
+        localStorage.removeItem(KEYS.pricesToken);
+        renderPriceEditors(); renderStock(); renderFront(); toast('Harga Token PLN direset.');
+      });
+
+      // Settings
+      $('btnSaveWa').addEventListener('click', () => {
+        touchSession();
+        const wa = $('setAdminWa').value.trim();
+        if (!wa) { toast('Nomor WA tidak boleh kosong.'); return; }
+        localStorage.setItem(KEYS.wa, wa); updateMedia(); toast('Nomor WA Admin diperbarui.');
+      });
+
+      $('btnBackupJson').addEventListener('click', () => {
+        touchSession();
+        const backup = {
+          app: 'Faqi Creative - CMP Hotspot',
+          exportedAt: new Date().toISOString(),
+          wa: getAdminWaDisplay(),
+          stock2k: getJson(KEYS.stock2k, []),
+          stock5k: getJson(KEYS.stock5k, []),
+          stockPulsa: getJson(KEYS.stockPulsa, {}),
+          stockToken: getJson(KEYS.stockToken, {}),
+          pricesWifi: getJson(KEYS.pricesWifi, DEFAULT_WIFI_PRICES),
+          pricesPulsa: getJson(KEYS.pricesPulsa, {}),
+          pricesToken: getJson(KEYS.pricesToken, {}),
+          customPulsa: getJson(KEYS.customPulsa, []),
+          customToken: getJson(KEYS.customToken, []),
+          hiddenPulsa: getJson(KEYS.hiddenPulsa, []),
+          hiddenToken: getJson(KEYS.hiddenToken, []),
+          orders: getJson(KEYS.orders, [])
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-faqi-creative-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('Backup JSON berhasil diunduh.');
+      });
+
+      $('inputRestoreJson').addEventListener('change', e => {
+        touchSession();
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const d = JSON.parse(ev.target.result);
+            if (Array.isArray(d.stock2k)) setJson(KEYS.stock2k, d.stock2k);
+            if (Array.isArray(d.stock5k)) setJson(KEYS.stock5k, d.stock5k);
+            if (d.stockPulsa && typeof d.stockPulsa === 'object') setJson(KEYS.stockPulsa, d.stockPulsa);
+            if (d.stockToken && typeof d.stockToken === 'object') setJson(KEYS.stockToken, d.stockToken);
+            if (d.pricesWifi && typeof d.pricesWifi === 'object') setJson(KEYS.pricesWifi, d.pricesWifi);
+            if (d.pricesPulsa && typeof d.pricesPulsa === 'object') setJson(KEYS.pricesPulsa, d.pricesPulsa);
+            if (d.pricesToken && typeof d.pricesToken === 'object') setJson(KEYS.pricesToken, d.pricesToken);
+            if (Array.isArray(d.customPulsa)) setJson(KEYS.customPulsa, d.customPulsa);
+            if (Array.isArray(d.customToken)) setJson(KEYS.customToken, d.customToken);
+            if (Array.isArray(d.hiddenPulsa)) setJson(KEYS.hiddenPulsa, d.hiddenPulsa);
+            if (Array.isArray(d.hiddenToken)) setJson(KEYS.hiddenToken, d.hiddenToken);
+            if (Array.isArray(d.orders)) setJson(KEYS.orders, d.orders);
+            if (typeof d.wa === 'string' && d.wa.trim()) localStorage.setItem(KEYS.wa, d.wa.trim());
+            updateMedia(); renderFront(); renderOrders(); renderStock(); renderPriceEditors();
+            toast('Restore JSON berhasil diterapkan!');
+          } catch (err) { toast('File JSON tidak valid.'); }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      function bindImageUpload(inputId, storageKey, label) {
+        $(inputId).addEventListener('change', e => {
+          touchSession();
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!file.type || !file.type.startsWith('image/')) { toast('Pilih file gambar yang valid.'); return; }
+          if (file.size > MAX_UPLOAD_BYTES) { toast('Ukuran gambar maksimal 2 MB.'); return; }
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try { localStorage.setItem(storageKey, ev.target.result); updateMedia(); toast(`${label} diperbarui.`); }
+            catch (err) { toast('Penyimpanan browser penuh, gunakan gambar lebih kecil.'); }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      bindImageUpload('uploadQris', KEYS.qris, 'Gambar QRIS');
+      bindImageUpload('uploadAvatar', KEYS.avatar, 'Foto profil');
+      bindImageUpload('uploadHouse', KEYS.house, 'Foto rumah');
+
+      $('btnSaveCreds').addEventListener('click', async () => {
+        touchSession();
+        const u = $('newAdminUser').value.trim(), p = $('newAdminPass').value, c = $('newAdminPassConfirm').value;
+        if (!u) { toast('Username baru wajib diisi.'); return; }
+        if (p.length < 6) { toast('Password minimal 6 karakter.'); return; }
+        if (p !== c) { toast('Konfirmasi password tidak cocok.'); return; }
+        setJson(KEYS.auth, { displayUser: u, uHash: await sha256(u), pHash: await sha256(p) });
+        $('adminDisplayUser').textContent = u;
+        $('newAdminUser').value = ''; $('newAdminPass').value = ''; $('newAdminPassConfirm').value = '';
+        toast('Kredensial Admin berhasil diganti.');
+      });
+
+      function hideSplash() {
+        const sp = $('splashScreen');
+        if (!sp || sp.classList.contains('hide')) return;
+        sp.classList.add('hide');
+        document.body.classList.add('app-ready');
+        setTimeout(() => { sp.style.display = 'none'; }, 600);
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          initDefaultData();
+          updateMedia();
+          renderFront();
+          startTypewriterLoop('typedBrandName', TYPING_LINES.brandName, { typeSpeed: 85, deleteSpeed: 45, holdTime: 1800, startDelay: 550 });
+          startTypewriterLoop('typedBrandSub', TYPING_LINES.brandSub, { typeSpeed: 58, deleteSpeed: 32, holdTime: 1700, startDelay: 850 });
+          startTypewriterLoop('typedHeroDetail', TYPING_LINES.heroDetail, { typeSpeed: 44, deleteSpeed: 22, holdTime: 2200, startDelay: 1050 });
+          startTypewriterLoop('typedLoginTitle', TYPING_LINES.loginTitle, { typeSpeed: 72, deleteSpeed: 40, holdTime: 2000, startDelay: 300 });
+          startTypewriterLoop('typedLoginSub', TYPING_LINES.loginSub, { typeSpeed: 52, deleteSpeed: 28, holdTime: 1800, startDelay: 500 });
+        } catch (err) { console.error(err); }
+        setTimeout(hideSplash, 1180);
+      });
+      setTimeout(hideSplash, 1900);
+    })();
+  </script>
+</body>
+</html>
+
