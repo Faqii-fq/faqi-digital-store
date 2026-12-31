@@ -15,26 +15,16 @@
       body: JSON.stringify(order),
       keepalive: true
     });
-    if (!res.ok) {
-      throw new Error(`POST orders gagal (${res.status}): ${await res.text()}`);
-    }
+    if (!res.ok) throw new Error(`POST orders gagal (${res.status}): ${await res.text()}`);
     return res.json();
   }
 
   async function ambilPesanan() {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc`,
-      {
-        method: 'GET',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: 'Bearer ' + SUPABASE_KEY
-        }
-      }
+      { method: 'GET', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }
     );
-    if (!res.ok) {
-      throw new Error(`GET orders gagal (${res.status}): ${await res.text()}`);
-    }
+    if (!res.ok) throw new Error(`GET orders gagal (${res.status}): ${await res.text()}`);
     return res.json();
   }
 
@@ -48,9 +38,7 @@
         keepalive: true
       }
     );
-    if (!res.ok) {
-      throw new Error(`PATCH orders gagal (${res.status}): ${await res.text()}`);
-    }
+    if (!res.ok) throw new Error(`PATCH orders gagal (${res.status}): ${await res.text()}`);
     return res.json();
   }
 
@@ -58,16 +46,10 @@
     try {
       const url = `${SUPABASE_URL}/rest/v1/orders?apikey=${encodeURIComponent(SUPABASE_KEY)}`;
       if (navigator.sendBeacon) {
-        const blob = new Blob([JSON.stringify(order)], { type: 'application/json' });
-        navigator.sendBeacon(url, blob);
+        navigator.sendBeacon(url, new Blob([JSON.stringify(order)], { type: 'application/json' }));
       }
     } catch (_) {}
   }
 
-  window.FaqiSupabase = {
-    kirimPesanan,
-    ambilPesanan,
-    updateStatus,
-    kirimBeacon
-  };
+  window.FaqiSupabase = { kirimPesanan, ambilPesanan, updateStatus, kirimBeacon };
 })();
