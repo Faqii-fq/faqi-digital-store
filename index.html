@@ -3559,6 +3559,125 @@
     })();
   </script>
   <script src="./supabase-orders.js"></script>
+<script>
+(function () {
+  if (!window.FaqiSupabase) return;
+
+  function parseOrderFromWAText(text, paymentType) {
+    if (!text || !text.includes('Faqi Creative')) return null;
+    const pick = (re) => {
+      const m = text.match(re);
+      return m ? m[1].trim() : '';
+    };
+    const id = pick(/ID(?:\s*Pesanan)?:\s*([^\n]+)/i) || ('ORD-' + Date.now());
+    const customer_name = pick(/(?:Nama|Pembeli):\s*([^\n]+)/i) || 'Pelanggan';
+    const whatsapp = pick(/No\.\s*WA(?:\s*Pembeli)?:\s*([^\n]+)/i) || '-';
+    const item_name = pick(/Pesanan:\s*([^\n]+)/i) || 'Pesanan';
+    const totalRaw = pick(/Total:\s*Rp\s*([0-9.,]+)/i);
+    const total_price = parseInt((totalRaw || '0').replace(/[^\d]/g, ''), 10) || 0;
+    const qtyMatch = item_name.match(/x\s*(\d+)/i);
+    const qty = qtyMatch ? parseInt(qtyMatch[1], 10) : 1;
+    return {
+      id,
+      customer_name,
+      whatsapp,
+      item_name,
+      qty,
+      total_price,
+      payment_type: paymentType || (/hutang/i.test(text) ? 'hutang' : 'QRIS'),
+      status: 'menunggu',
+      voucher_code: ''
+    };
+  }
+
+  const origOpen = window.open;
+  window.open = function (url, target, features) {
+    if (typeof url === 'string' && /wa\.me|whatsapp\.com/i.test(url)) {
+      try {
+        const u = new URL(url, location.href);
+        const text = u.searchParams.get('text') || '';
+        const order = parseOrderFromWAText(text, /bayar \*QRIS\*/i.test(text) ? 'QRIS' : 'WA');
+        if (order) {
+          window.FaqiSupabase.kirimPesanan(order).catch(console.error);
+        }
+      } catch (e) {}
+    }
+    return origOpen.apply(window, arguments);
+  };
+
+  function mapRow(r) {
+    const isDone = String(r.status || '').toLowerCase() === 'selesai';
+    const item = r.item_name || '';
+    const type = /token/i.test(item) ? 'token' : (/pulsa/i.test(item) ? 'pulsa' : 'voucher');
+    const q2 = /2k/i.test(item) ? (Number(item.match(/2K\s*x\s*(\d+)/i)?.[1]) || Number(r.qty) || 1) : 0;
+    const q5 = /5k/i.test(item) ? (Number(item.match(/5K\s*x\s*(\d+)/i)?.[1]) || 0) : 0;
+    return {
+      id: r.id,
+      type,
+      username: r.customer_name || '-',
+      buyerWaRaw: r.whatsapp || '-',
+      buyerWa: String(r.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62'),
+      pulsaLabel: item,
+      tokenLabel: item,
+      qty2k: q2,
+      qty5k: q5,
+      total: Number(r.total_price || 0),
+      method: r.payment_type || 'QRIS',
+      status: isDone ? 'Selesai' : 'Menunggu Verifikasi',
+      codes: type === 'voucher' && r.voucher_code ? String(r.voucher_code).split('\n') : [],
+      tokenCode: type === 'token' ? (r.voucher_code || '') : '',
+      createdAt: r.created_at ? new Date(r.created_at).toLocaleString('id-ID') : '-'
+    };
+  }
+
+  async function pullSupabaseToLocal() {
+    try {
+      const rows = await window.FaqiSupabase.ambilPesanan();
+      if (!Array.isArray(rows)) return;
+      const local = JSON.parse(localStorage.getItem('fc_orders') || '[]');
+      const map = new Map();
+      rows.map(mapRow).forEach(o => map.set(o.id, o));
+      local.forEach(o => { if (!map.has(o.id)) map.set(o.id, o); });
+      localStorage.setItem('fc_orders', JSON.stringify(Array.from(map.values())));
+      const refreshBtn = document.getElementById('btnRefreshAdmin');
+      if (refreshBtn && document.getElementById('adminModal')?.classList.contains('open')) {
+        const ordersList = document.getElementById('ordersList');
+        if (ordersList) ordersList.dataset.sbSynced = '1';
+      }
+    } catch (e) {
+      console.error('Pull Supabase gagal:', e);
+    }
+  }
+
+  document.getElementById('btnOpenAdmin')?.addEventListener('click', () => {
+    setTimeout(() => {
+      pullSupabaseToLocal().then(() => {
+        if (document.getElementById('adminModal')?.classList.contains('open')) {
+          document.getElementById('btnRefreshAdmin')?.click();
+        }
+      });
+    }, 1450);
+  });
+
+  document.getElementById('btnRefreshAdmin')?.addEventListener('click', () => {
+    pullSupabaseToLocal();
+  });
+
+  document.getElementById('adminModal')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-verify]');
+    if (!btn) return;
+    const orderId = btn.dataset.verify;
+    setTimeout(async () => {
+      const orders = JSON.parse(localStorage.getItem('fc_orders') || '[]');
+      const o = orders.find(x => x.id === orderId);
+      if (o && o.status === 'Selesai') {
+        const code = o.tokenCode || (Array.isArray(o.codes) ? o.codes.join('\n') : 'TERVERIFIKASI');
+        await window.FaqiSupabase.updateStatus(orderId, 'selesai', code).catch(console.error);
+      }
+    }, 400);
+  }, true);
+})();
+</script>
 
 </body>
 </html>
