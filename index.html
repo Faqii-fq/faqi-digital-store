@@ -3559,24 +3559,91 @@
     })();
   </script>
   <script src="./supabase-orders.js"></script>
-<script>
+        <script>
 (function () {
-  if (!window.FaqiSupabase) return;
+  const SENT_IDS = new Set();
 
-  function parseOrderFromWAText(text, paymentType) {
-    if (!text || !text.includes('Faqi Creative')) return null;
+  function toast(msg, isErr) {
+    try {
+      const el = document.createElement('div');
+      el.textContent = msg;
+      el.style.cssText = [
+        'position:fixed',
+        'bottom:16px',
+        'left:50%',
+        'transform:translateX(-50%)',
+        'z-index:999999',
+        'max-width:92vw',
+        'padding:10px 14px',
+        'border-radius:10px',
+        'font:600 12px/1.35 system-ui,sans-serif',
+        'color:#fff',
+        'background:' + (isErr ? '#b91c1c' : '#15803d'),
+        'box-shadow:0 8px 24px rgba(0,0,0,.35)'
+      ].join(';');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    } catch (_) {}
+  }
+
+  function detectType(itemText) {
+    const s = String(itemText || '').toLowerCase();
+    if (/token|pln|listrik|meter/.test(s)) return 'token';
+    if (/pulsa|operator|telkomsel|indosat|xl|axis|tri|smartfren|by\.u/.test(s)) return 'pulsa';
+    return 'voucher';
+  }
+
+  function parseOrderText(rawText) {
+    if (!rawText) return null;
+    let text = String(rawText);
+    try { text = decodeURIComponent(text); } catch (_) {}
+    text = text.replace(/\+/g, ' ');
+
     const pick = (re) => {
       const m = text.match(re);
       return m ? m[1].trim() : '';
     };
-    const id = pick(/ID(?:\s*Pesanan)?:\s*([^\n]+)/i) || ('ORD-' + Date.now());
-    const customer_name = pick(/(?:Nama|Pembeli):\s*([^\n]+)/i) || 'Pelanggan';
-    const whatsapp = pick(/No\.\s*WA(?:\s*Pembeli)?:\s*([^\n]+)/i) || '-';
-    const item_name = pick(/Pesanan:\s*([^\n]+)/i) || 'Pesanan';
-    const totalRaw = pick(/Total:\s*Rp\s*([0-9.,]+)/i);
+
+    const hasOrderCue = /faqi creative|id pesanan|pesanan:|paket:|produk:|total:|voucher|pulsa|token|pln|listrik|hutang|qris/i.test(text);
+    if (!hasOrderCue) return null;
+
+    const id =
+      pick(/ID(?:\s*Pesanan)?:\s*([^\n]+)/i) ||
+      ('FC-' + Date.now().toString().slice(-6));
+
+    const customer_name =
+      pick(/(?:Nama|Pembeli|Atas Nama):\s*([^\n]+)/i) ||
+      'Pelanggan';
+
+    const whatsapp =
+      pick(/No\.\s*WA(?:\s*Pembeli)?:\s*([^\n]+)/i) ||
+      pick(/WhatsApp:\s*([^\n]+)/i) ||
+      '-';
+
+    let item_name =
+      pick(/(?:Pesanan|Paket|Produk|Item):\s*([^\n]+)/i) ||
+      'Pesanan';
+
+    // Tangkap nomor HP tujuan pulsa atau ID PLN / No. Meter jika ada
+    const targetPln = pick(/(?:ID\s*PLN|No\.?\s*Meter|Meter|IDPEL):\s*([^\n]+)/i);
+    const targetHp = pick(/(?:No\.?\s*HP|Nomor\s*Tujuan|Tujuan):\s*([^\n]+)/i);
+    if (targetPln && !item_name.includes(targetPln)) {
+      item_name += ` (PLN: ${targetPln})`;
+    } else if (targetHp && !item_name.includes(targetHp)) {
+      item_name += ` (No: ${targetHp})`;
+    }
+
+    const totalRaw = pick(/(?:Total|Harga|Bayar):\s*Rp\.?\s*([0-9.,]+)/i);
     const total_price = parseInt((totalRaw || '0').replace(/[^\d]/g, ''), 10) || 0;
+
     const qtyMatch = item_name.match(/x\s*(\d+)/i);
     const qty = qtyMatch ? parseInt(qtyMatch[1], 10) : 1;
+
+    let payment_type = 'WA';
+    if (/hutang/i.test(text)) payment_type = 'hutang';
+    else if (/qris/i.test(text)) payment_type = 'QRIS';
+    else if (/dana|ovo|gopay|transfer|bank|tunai|cash/i.test(text)) payment_type = 'Transfer/Manual';
+
     return {
       id,
       customer_name,
@@ -3584,83 +3651,128 @@
       item_name,
       qty,
       total_price,
-      payment_type: paymentType || (/hutang/i.test(text) ? 'hutang' : 'QRIS'),
+      payment_type,
       status: 'menunggu',
       voucher_code: ''
     };
   }
 
-  const origOpen = window.open;
-  window.open = function (url, target, features) {
-    if (typeof url === 'string' && /wa\.me|whatsapp\.com/i.test(url)) {
-      try {
-        const u = new URL(url, location.href);
-        const text = u.searchParams.get('text') || '';
-        const order = parseOrderFromWAText(text, /bayar \*QRIS\*/i.test(text) ? 'QRIS' : 'WA');
-        if (order) {
-          window.FaqiSupabase.kirimPesanan(order).catch(console.error);
-        }
-      } catch (e) {}
-    }
-    return origOpen.apply(window, arguments);
-  };
+  function toLocalOrder(order, createdAtIso) {
+    const type = detectType(order.item_name);
+    const isDone = String(order.status || '').toLowerCase() === 'selesai';
+    const qty2k = type === 'voucher' && /2k/i.test(order.item_name)
+      ? (Number(order.item_name.match(/2K\s*x\s*(\d+)/i)?.[1]) || Number(order.qty) || 1)
+      : 0;
+    const qty5k = type === 'voucher' && /5k/i.test(order.item_name)
+      ? (Number(order.item_name.match(/5K\s*x\s*(\d+)/i)?.[1]) || 0)
+      : 0;
 
-  function mapRow(r) {
-    const isDone = String(r.status || '').toLowerCase() === 'selesai';
-    const item = r.item_name || '';
-    const type = /token/i.test(item) ? 'token' : (/pulsa/i.test(item) ? 'pulsa' : 'voucher');
-    const q2 = /2k/i.test(item) ? (Number(item.match(/2K\s*x\s*(\d+)/i)?.[1]) || Number(r.qty) || 1) : 0;
-    const q5 = /5k/i.test(item) ? (Number(item.match(/5K\s*x\s*(\d+)/i)?.[1]) || 0) : 0;
     return {
-      id: r.id,
+      id: order.id,
       type,
-      username: r.customer_name || '-',
-      buyerWaRaw: r.whatsapp || '-',
-      buyerWa: String(r.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62'),
-      pulsaLabel: item,
-      tokenLabel: item,
-      qty2k: q2,
-      qty5k: q5,
-      total: Number(r.total_price || 0),
-      method: r.payment_type || 'QRIS',
+      username: order.customer_name || '-',
+      buyerWaRaw: order.whatsapp || '-',
+      buyerWa: String(order.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62'),
+      pulsaLabel: order.item_name || '',
+      tokenLabel: order.item_name || '',
+      qty2k,
+      qty5k,
+      total: Number(order.total_price || 0),
+      method: order.payment_type || 'QRIS',
       status: isDone ? 'Selesai' : 'Menunggu Verifikasi',
-      codes: type === 'voucher' && r.voucher_code ? String(r.voucher_code).split('\n') : [],
-      tokenCode: type === 'token' ? (r.voucher_code || '') : '',
-      createdAt: r.created_at ? new Date(r.created_at).toLocaleString('id-ID') : '-'
+      codes: type === 'voucher' && order.voucher_code ? String(order.voucher_code).split('\n') : [],
+      tokenCode: type === 'token' ? (order.voucher_code || '') : '',
+      createdAt: createdAtIso ? new Date(createdAtIso).toLocaleString('id-ID') : new Date().toLocaleString('id-ID')
     };
   }
 
-  async function pullSupabaseToLocal() {
+  async function syncOrderPayload(order) {
+    if (!order || !order.id) return;
+    const dedupKey = `${order.id}|${order.item_name}|${order.total_price}`;
+    if (SENT_IDS.has(dedupKey)) return;
+    SENT_IDS.add(dedupKey);
+
+    // Simpan ke localStorage agar langsung tampil di device sendiri
+    const local = JSON.parse(localStorage.getItem('fc_orders') || '[]');
+    if (!local.some((x) => x.id === order.id)) {
+      local.unshift(toLocalOrder(order));
+      localStorage.setItem('fc_orders', JSON.stringify(local));
+    }
+
+    if (!window.FaqiSupabase) {
+      toast('FaqiSupabase belum termuat', true);
+      return;
+    }
+
+    try {
+      await window.FaqiSupabase.kirimPesanan(order);
+      toast(`Tersimpan ke Supabase (${detectType(order.item_name).toUpperCase()}): ${order.id}`, false);
+    } catch (err) {
+      window.FaqiSupabase.kirimBeacon?.(order);
+      console.error(err);
+      toast('Gagal kirim Supabase: ' + (err.message || err), true);
+    }
+  }
+
+  function extractTextFromUrl(url) {
+    if (typeof url !== 'string') return '';
+    if (!/wa\.me|whatsapp\.com|api\.whatsapp\.com|intent\/send/i.test(url)) return '';
+    try {
+      const u = new URL(url, location.href);
+      return u.searchParams.get('text') || '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  const origOpen = window.open;
+  window.open = function (url) {
+    const txt = extractTextFromUrl(url);
+    const order = parseOrderText(txt);
+    if (order) syncOrderPayload(order);
+    return origOpen.apply(this, arguments);
+  };
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link) return;
+    const txt = extractTextFromUrl(link.href);
+    const order = parseOrderText(txt);
+    if (order) syncOrderPayload(order);
+  }, true);
+
+  async function pullOrdersToAdmin(forceClick) {
+    if (!window.FaqiSupabase) return;
     try {
       const rows = await window.FaqiSupabase.ambilPesanan();
       if (!Array.isArray(rows)) return;
+      const mapped = rows.map((r) => toLocalOrder(r, r.created_at));
       const local = JSON.parse(localStorage.getItem('fc_orders') || '[]');
-      const map = new Map();
-      rows.map(mapRow).forEach(o => map.set(o.id, o));
-      local.forEach(o => { if (!map.has(o.id)) map.set(o.id, o); });
-      localStorage.setItem('fc_orders', JSON.stringify(Array.from(map.values())));
-      const refreshBtn = document.getElementById('btnRefreshAdmin');
-      if (refreshBtn && document.getElementById('adminModal')?.classList.contains('open')) {
-        const ordersList = document.getElementById('ordersList');
-        if (ordersList) ordersList.dataset.sbSynced = '1';
+      const merged = new Map();
+      mapped.forEach((o) => merged.set(o.id, o));
+      local.forEach((o) => { if (!merged.has(o.id)) merged.set(o.id, o); });
+      localStorage.setItem('fc_orders', JSON.stringify(Array.from(merged.values())));
+
+      const btn = document.getElementById('btnRefreshAdmin');
+      if (forceClick && btn && !btn.dataset.sbSyncing) {
+        btn.dataset.sbSyncing = '1';
+        btn.click();
+        setTimeout(() => { delete btn.dataset.sbSyncing; }, 900);
       }
-    } catch (e) {
-      console.error('Pull Supabase gagal:', e);
+    } catch (err) {
+      console.error(err);
+      toast('Gagal tarik pesanan: ' + (err.message || err), true);
     }
   }
 
   document.getElementById('btnOpenAdmin')?.addEventListener('click', () => {
-    setTimeout(() => {
-      pullSupabaseToLocal().then(() => {
-        if (document.getElementById('adminModal')?.classList.contains('open')) {
-          document.getElementById('btnRefreshAdmin')?.click();
-        }
-      });
-    }, 1450);
+    setTimeout(() => pullOrdersToAdmin(true), 700);
   });
 
   document.getElementById('btnRefreshAdmin')?.addEventListener('click', () => {
-    pullSupabaseToLocal();
+    const btn = document.getElementById('btnRefreshAdmin');
+    if (btn?.dataset.sbSyncing) return;
+    pullOrdersToAdmin(false);
   });
 
   document.getElementById('adminModal')?.addEventListener('click', (e) => {
@@ -3669,15 +3781,22 @@
     const orderId = btn.dataset.verify;
     setTimeout(async () => {
       const orders = JSON.parse(localStorage.getItem('fc_orders') || '[]');
-      const o = orders.find(x => x.id === orderId);
-      if (o && o.status === 'Selesai') {
-        const code = o.tokenCode || (Array.isArray(o.codes) ? o.codes.join('\n') : 'TERVERIFIKASI');
-        await window.FaqiSupabase.updateStatus(orderId, 'selesai', code).catch(console.error);
+      const o = orders.find((x) => x.id === orderId);
+      if (o && o.status === 'Selesai' && window.FaqiSupabase) {
+        const code = o.tokenCode || (Array.isArray(o.codes) && o.codes.length ? o.codes.join('\n') : 'TERVERIFIKASI');
+        try {
+          await window.FaqiSupabase.updateStatus(orderId, 'selesai', code);
+          toast('Status terupdate di Supabase: ' + orderId, false);
+        } catch (err) {
+          console.error(err);
+          toast('Gagal update status: ' + (err.message || err), true);
+        }
       }
-    }, 400);
+    }, 500);
   }, true);
 })();
 </script>
+
 
 </body>
 </html>
