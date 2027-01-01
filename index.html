@@ -3560,21 +3560,27 @@
   </script>
         
 <script src="./supabase-orders.js"></script>
-<script>
+
+  <script>
 (function () {
   const SENT_IDS = new Set();
   const DELETED_KEY = 'fc_deleted_ids';
+  const ORDERS_KEY = 'fc_orders';
 
-  function getDeletedSet() {
-    try { return new Set(JSON.parse(localStorage.getItem(DELETED_KEY) || '[]')); }
+  const getDeleted = () => {
+    try { return new Set(JSON.parse(localStorage.getItem(DELETED_KEY) || '[]').map(String)); }
     catch (_) { return new Set(); }
-  }
-
-  function markDeleted(id) {
-    const set = getDeletedSet();
-    set.add(String(id));
-    localStorage.setItem(DELETED_KEY, JSON.stringify(Array.from(set)));
-  }
+  };
+  const addDeleted = (id) => {
+    const s = getDeleted();
+    s.add(String(id));
+    localStorage.setItem(DELETED_KEY, JSON.stringify([...s]));
+  };
+  const getOrders = () => {
+    try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); }
+    catch (_) { return []; }
+  };
+  const setOrders = (arr) => localStorage.setItem(ORDERS_KEY, JSON.stringify(arr));
 
   function toast(msg, isErr) {
     try {
@@ -3586,12 +3592,12 @@
     } catch (_) {}
   }
 
-  function detectType(itemText) {
-    const s = String(itemText || '').toLowerCase();
+  const detectType = (t) => {
+    const s = String(t || '').toLowerCase();
     if (/token|pln|listrik|meter|kwh/.test(s)) return 'token';
     if (/pulsa|operator|telkomsel|indosat|xl|axis|tri|smartfren|by\.u/.test(s)) return 'pulsa';
     return 'voucher';
-  }
+  };
 
   function parseOrderText(rawText) {
     if (!rawText) return null;
@@ -3603,15 +3609,15 @@
 
     const id = pick(/ID(?:\s*Pesanan)?:\s*([^\n]+)/i) || ('FC-' + Date.now().toString().slice(-6));
     const customer_name = pick(/(?:Nama|Pembeli|Atas Nama):\s*([^\n]+)/i) || 'Pelanggan';
-    const whatsapp = pick(/No\.\s*WA(?:\s*Pembeli)?:\s*([^\n]+)/i) || pick(/WhatsApp:\s*([^\n]+)/i) || '-';
+    const whatsapp = (pick(/No\.\s*WA(?:\s*Pembeli)?:\s*([^\n]+)/i) || pick(/WhatsApp:\s*([^\n]+)/i) || '-').replace(/undefined/gi, '-');
 
-    let item_name = pick(/(?:Pesanan|Paket|Produk|Item):\s*([\s\S]*?)(?=\n\s*(?:Total|Harga|Bayar|Berikut|Mohon|Catatan|$))/i) || pick(/Nominal:\s*([^\n]+)/i) || 'Pesanan';
-    item_name = item_name.replace(/\s*\n+\s*/g, ', ').trim();
+    let item_name = pick(/(?:Pesanan|Paket|Produk|Item):\s*([\s\S]*?)(?=\n\s*(?:No\.\s*Tujuan|Total|Harga|Bayar|Berikut|Mohon|Catatan|$))/i) || pick(/Nominal:\s*([^\n]+)/i) || 'Pesanan';
+    item_name = item_name.replace(/\s*\n+\s*/g, ', ').replace(/undefined/gi, '').trim();
 
     const targetPln = pick(/(?:ID\s*PLN|No\.?\s*Meter|Meter|IDPEL):\s*([^\n]+)/i);
-    const targetHp = pick(/(?:No\.?\s*HP|Nomor\s*Tujuan|Tujuan):\s*([^\n]+)/i);
-    if (targetPln && !item_name.includes(targetPln)) item_name += ` (PLN: ${targetPln})`;
-    else if (targetHp && !item_name.includes(targetHp)) item_name += ` (No: ${targetHp})`;
+    const targetHp = pick(/(?:No\.?\s*HP|No\.?\s*Tujuan|Nomor\s*Tujuan|Tujuan):\s*([^\n]+)/i);
+    if (targetPln && targetPln.toLowerCase() !== 'undefined' && !item_name.includes(targetPln)) item_name += ` (PLN: ${targetPln})`;
+    else if (targetHp && targetHp.toLowerCase() !== 'undefined' && !item_name.includes(targetHp)) item_name += ` (No: ${targetHp})`;
 
     const totalRaw = pick(/(?:Total|Harga|Bayar):\s*Rp\.?\s*([0-9.,]+)/i);
     const total_price = parseInt((totalRaw || '0').replace(/[^\d]/g, ''), 10) || 0;
@@ -3622,7 +3628,7 @@
 
     let payment_type = 'WA';
     if (/hutang/i.test(text)) payment_type = 'hutang';
-    else if (/qris/i.test(text)) payment_type = 'QRIS';
+    else if (/qris|\bqr\b/i.test(text)) payment_type = 'QRIS';
     else if (/dana|ovo|gopay|transfer|bank|tunai|cash/i.test(text)) payment_type = 'Transfer/Manual';
 
     return { id, customer_name, whatsapp, item_name, qty, qty2k, qty5k, total_price, payment_type, status: 'menunggu', voucher_code: '' };
@@ -3636,68 +3642,54 @@
     const qty5k = order.qty5k ?? (type === 'voucher' && /5k/i.test(item) ? (Number((item.match(/5K\s*x\s*(\d+)/i) || [])[1]) || 0) : 0);
 
     return {
-      id: order.id,
-      type,
-      username: order.customer_name || '-',
-      buyerWaRaw: order.whatsapp || '-',
-      buyerWa: String(order.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62'),
-      pulsaLabel: item,
-      tokenLabel: item,
-      itemsText: item,
-      qty2k,
-      qty5k,
-      total: Number(order.total_price || 0),
-      method: order.payment_type || 'QRIS',
+      id: order.id, type, username: order.customer_name || '-',
+      buyerWaRaw: order.whatsapp || '-', buyerWa: String(order.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62'),
+      pulsaLabel: item, tokenLabel: item, itemsText: item, qty2k, qty5k,
+      total: Number(order.total_price || 0), method: order.payment_type || 'QRIS',
       status: isDone ? 'Selesai' : 'Menunggu Verifikasi',
-      codes: type === 'voucher' && order.voucher_code ? String(order.voucher_code).split('\n') : [],
+      codes: type === 'voucher' && order.voucher_code ? String(order.voucher_code).split('\n').filter(Boolean) : [],
       tokenCode: type === 'token' ? (order.voucher_code || '') : '',
       createdAt: createdAtIso ? new Date(createdAtIso).toLocaleString('id-ID') : new Date().toLocaleString('id-ID')
     };
   }
 
   async function syncOrderPayload(order) {
-    if (!order || !order.id) return;
-    const deleted = getDeletedSet();
-    if (deleted.has(String(order.id))) return;
+    if (!order || !order.id || getDeleted().has(String(order.id))) return;
+    const key = `${order.id}|${order.item_name}|${order.total_price}`;
+    if (SENT_IDS.has(key)) return;
+    SENT_IDS.add(key);
 
-    const dedupKey = `${order.id}|${order.item_name}|${order.total_price}`;
-    if (SENT_IDS.has(dedupKey)) return;
-    SENT_IDS.add(dedupKey);
-
-    const local = JSON.parse(localStorage.getItem('fc_orders') || '[]');
-    if (!local.some((x) => x.id === order.id)) {
+    const local = getOrders();
+    if (!local.some((x) => String(x.id) === String(order.id))) {
       local.unshift(toLocalOrder(order));
-      localStorage.setItem('fc_orders', JSON.stringify(local));
+      setOrders(local);
     }
-
     if (!window.FaqiSupabase) return toast('FaqiSupabase belum termuat', true);
-
     try {
       await window.FaqiSupabase.kirimPesanan(order);
-      toast(`Tersimpan ke Supabase (${detectType(order.item_name).toUpperCase()}): ${order.id}`, false);
+      toast(`Tersimpan: ${order.id}`, false);
     } catch (err) {
       window.FaqiSupabase.kirimBeacon?.(order);
       toast('Gagal kirim Supabase: ' + (err.message || err), true);
     }
   }
 
-  function extractTextFromUrl(url) {
+  const extractWaText = (url) => {
     if (typeof url !== 'string' || !/wa\.me|whatsapp\.com|api\.whatsapp\.com|intent\/send/i.test(url)) return '';
-    try { return new URL(url, location.href).searchParams.get('text') || ''; }
-    catch (_) { return ''; }
-  }
+    try { return new URL(url, location.href).searchParams.get('text') || ''; } catch (_) { return ''; }
+  };
 
   const origOpen = window.open;
   window.open = function (url) {
-    const order = parseOrderText(extractTextFromUrl(url));
+    const order = parseOrderText(extractWaText(url));
     if (order) syncOrderPayload(order);
     return origOpen.apply(this, arguments);
   };
 
   document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[href]');
-    if (!link) return;
-    const order = parseOrderText(extractTextFromUrl(link.href));
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const order = parseOrderText(extractWaText(a.href));
     if (order) syncOrderPayload(order);
   }, true);
 
@@ -3706,15 +3698,14 @@
     try {
       const rows = await window.FaqiSupabase.ambilPesanan();
       if (!Array.isArray(rows)) return;
-      const deleted = getDeletedSet();
-
+      const deleted = getDeleted();
       const mapped = rows.filter((r) => !deleted.has(String(r.id))).map((r) => toLocalOrder(r, r.created_at));
-      const local = JSON.parse(localStorage.getItem('fc_orders') || '[]').filter((o) => !deleted.has(String(o.id)));
+      const local = getOrders().filter((o) => !deleted.has(String(o.id)));
 
       const merged = new Map();
-      mapped.forEach((o) => merged.set(o.id, o));
-      local.forEach((o) => { if (!merged.has(o.id)) merged.set(o.id, o); });
-      localStorage.setItem('fc_orders', JSON.stringify(Array.from(merged.values())));
+      mapped.forEach((o) => merged.set(String(o.id), o));
+      local.forEach((o) => { if (!merged.has(String(o.id))) merged.set(String(o.id), o); });
+      setOrders([...merged.values()]);
 
       const btn = document.getElementById('btnRefreshAdmin');
       if (forceClick && btn && !btn.dataset.sbSyncing) {
@@ -3727,6 +3718,27 @@
     }
   }
 
+  async function deleteOrderPermanent(orderId) {
+    if (!orderId) return;
+    const idStr = String(orderId);
+    addDeleted(idStr);
+    setOrders(getOrders().filter((x) => String(x.id) !== idStr));
+
+    if (!window.FaqiSupabase?.hapusPesanan) return;
+    try {
+      const rows = await window.FaqiSupabase.hapusPesanan(idStr);
+      if (Array.isArray(rows) && rows.length === 0) {
+        toast('Peringatan: ID tidak ditemukan di Supabase (' + idStr + ')', true);
+      } else {
+        toast('Terhapus permanen: ' + idStr, false);
+      }
+    } catch (err) {
+      toast('Gagal hapus Supabase: ' + (err.message || err), true);
+    }
+  }
+
+  window.FC_DeleteOrder = deleteOrderPermanent;
+
   document.getElementById('btnOpenAdmin')?.addEventListener('click', () => setTimeout(() => pullOrdersToAdmin(true), 700));
   document.getElementById('btnRefreshAdmin')?.addEventListener('click', () => {
     const btn = document.getElementById('btnRefreshAdmin');
@@ -3734,17 +3746,10 @@
   });
 
   document.getElementById('adminModal')?.addEventListener('click', (e) => {
-    const delBtn = e.target.closest('[data-delete], [data-del], .btn-delete, .delete-order');
+    const delBtn = e.target.closest('[data-delete], [data-del], .btn-delete, .delete-order, [onclick*="deleteOrder"], [onclick*="hapusOrder"]');
     if (delBtn) {
       const orderId = delBtn.dataset.delete || delBtn.dataset.del || delBtn.closest('[data-order-id]')?.dataset.orderId;
-      if (orderId) {
-        markDeleted(orderId);
-        const local = JSON.parse(localStorage.getItem('fc_orders') || '[]').filter((x) => String(x.id) !== String(orderId));
-        localStorage.setItem('fc_orders', JSON.stringify(local));
-        window.FaqiSupabase?.hapusPesanan?.(orderId)
-          .then(() => toast('Terhapus dari Supabase: ' + orderId, false))
-          .catch((err) => toast('Gagal hapus di Supabase: ' + (err.message || err), true));
-      }
+      if (orderId) deleteOrderPermanent(orderId);
       return;
     }
 
@@ -3752,23 +3757,30 @@
     if (!verBtn) return;
     const orderId = verBtn.dataset.verify;
     setTimeout(async () => {
-      const orders = JSON.parse(localStorage.getItem('fc_orders') || '[]');
-      const o = orders.find((x) => x.id === orderId);
-      if (o && o.status === 'Selesai' && window.FaqiSupabase) {
-        const code = o.tokenCode || (Array.isArray(o.codes) && o.codes.length ? o.codes.join('\n') : 'TERVERIFIKASI');
-        try {
-          await window.FaqiSupabase.updateStatus(orderId, 'selesai', code);
-          toast('Status terupdate di Supabase: ' + orderId, false);
-        } catch (err) {
-          toast('Gagal update status: ' + (err.message || err), true);
-        }
+      const orders = getOrders();
+      const o = orders.find((x) => String(x.id) === String(orderId));
+      if (!o || o.status !== 'Selesai' || !window.FaqiSupabase) return;
+
+      let codes = Array.isArray(o.codes) ? o.codes.filter(Boolean) : [];
+      if (o.type === 'voucher' && codes.length === 0) {
+        const stock = JSON.parse(localStorage.getItem('fc_stock') || '{}');
+        const s2k = Array.isArray(stock['2K']) ? [...stock['2K']] : [];
+        const s5k = Array.isArray(stock['5K']) ? [...stock['5K']] : [];
+        const picked = [...s2k.splice(0, o.qty2k || 0), ...s5k.splice(0, o.qty5k || 0)];
+        if (picked.length) { codes = picked; o.codes = picked; setOrders(orders); }
       }
-    }, 500);
+      const code = o.tokenCode || (codes.length ? codes.join('\n') : 'TERVERIFIKASI');
+      try {
+        await window.FaqiSupabase.updateStatus(orderId, 'selesai', code);
+        toast('Terverifikasi & tersimpan: ' + orderId, false);
+      } catch (err) {
+        toast('Gagal update status: ' + (err.message || err), true);
+      }
+    }, 600);
   }, true);
 })();
 </script>
 
-  
 </body>
 </html>
 
