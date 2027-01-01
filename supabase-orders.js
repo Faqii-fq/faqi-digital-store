@@ -22,7 +22,11 @@
   async function ambilPesanan() {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc`,
-      { method: 'GET', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }
+      {
+        method: 'GET',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+        cache: 'no-store'
+      }
     );
     if (!res.ok) throw new Error(`GET orders gagal (${res.status}): ${await res.text()}`);
     return res.json();
@@ -42,6 +46,19 @@
     return res.json();
   }
 
+  async function hapusPesanan(id) {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: 'DELETE',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+        keepalive: true
+      }
+    );
+    if (!res.ok) throw new Error(`DELETE orders gagal (${res.status}): ${await res.text()}`);
+    return true;
+  }
+
   function kirimBeacon(order) {
     try {
       const url = `${SUPABASE_URL}/rest/v1/orders?apikey=${encodeURIComponent(SUPABASE_KEY)}`;
@@ -51,5 +68,5 @@
     } catch (_) {}
   }
 
-  window.FaqiSupabase = { kirimPesanan, ambilPesanan, updateStatus, kirimBeacon };
+  window.FaqiSupabase = { kirimPesanan, ambilPesanan, updateStatus, hapusPesanan, kirimBeacon };
 })();
